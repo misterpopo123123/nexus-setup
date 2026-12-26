@@ -1552,6 +1552,10 @@ const ENGLISH_TEXT = Object.freeze({
   "Apple Notes": "Apple Notes", "Sincronizar ahora": "Sync now",
   "Conectando con Apple Notes…": "Connecting to Apple Notes…",
   "Sincronización automática pendiente.": "Automatic sync pending.",
+  "La sincronización con Apple Notes solo está disponible en la app de macOS.": "Apple Notes sync is only available in the macOS app.",
+  "Sincronización disponible solo en la app de macOS.": "Sync is only available in the macOS app.",
+  "La versión web no puede acceder a Apple Notes. Usa la app de macOS para sincronizar las notas vinculadas.": "The web version cannot access Apple Notes. Use the macOS app to sync linked notes.",
+  "Los datos de la versión web quedan guardados localmente en este navegador.": "The web version's data is stored locally in this browser.",
   "Sincroniza notas entre Apple Notes y NEXUS en este Mac.": "Sync notes between Apple Notes and NEXUS on this Mac.",
   "notas vinculadas entre las dos aplicaciones.": "notes linked between the two apps.",
   "Sincronización automática en ambos sentidos al abrir NEXUS y cada minuto. Las notas antiguas de NEXUS solo se exportan tras editarlas; las notas de Apple Notes se importan automáticamente. Al eliminar una nota en cualquiera de las dos apps, también se elimina de la otra. «Sincronizar ahora» fuerza una sincronización manual.": "Two-way automatic sync when NEXUS opens and every minute. Older NEXUS notes are exported after they're edited; Apple Notes are imported automatically. Deleting a note in either app also deletes it in the other. “Sync now” starts a manual sync.",
@@ -3228,6 +3232,11 @@ async function runAppleNotesAutoSync(exportSince) {
 }
 
 async function initializeAppleNotesAutoSync() {
+  if (!window.nexusNativeApp) {
+    setAppleNotesAutoSyncStatus("La sincronización con Apple Notes solo está disponible en la app de macOS.");
+    return;
+  }
+
   try {
     const response = await fetch("/api/health", { headers: { Accept: "application/json" } });
     const health = await response.json();
@@ -3419,6 +3428,7 @@ async function deleteAppleNote(id) {
 
 function renderAppleNotes(container) {
   container.replaceChildren();
+  const isNativeMacApp = window.nexusNativeApp === true;
   const linked = storage.getCollection(COLLECTIONS.NOTES)
     .filter((note) => note.appleNoteId).length;
   const status = createElement("p", {
@@ -3435,6 +3445,10 @@ function renderAppleNotes(container) {
     text: "Sincronizar ahora",
     attrs: { type: "button" },
   });
+  if (!isNativeMacApp) {
+    syncButton.disabled = true;
+    status.textContent = translateText("La sincronización con Apple Notes solo está disponible en la app de macOS.");
+  }
   syncButton.addEventListener("click", async () => {
     syncButton.disabled = true;
     status.textContent = translateText("Conectando con Apple Notes…");
@@ -3467,7 +3481,12 @@ function renderAppleNotes(container) {
   container.append(
     createElement("header", { className: "page-header" }, [
       createElement("h1", { className: "page-title", text: "Apple Notes" }),
-      createElement("p", { className: "page-subtitle", text: "Sincroniza notas entre Apple Notes y NEXUS en este Mac." }),
+      createElement("p", {
+        className: "page-subtitle",
+        text: isNativeMacApp
+          ? "Sincroniza notas entre Apple Notes y NEXUS en este Mac."
+          : "Sincronización disponible solo en la app de macOS.",
+      }),
     ]),
     createElement("section", { className: "sync-card" }, [
       createElement("p", {
@@ -3476,12 +3495,19 @@ function renderAppleNotes(container) {
       }),
       createElement("p", {
         className: "text-muted",
-        text: "Sincronización automática en ambos sentidos al abrir NEXUS y cada minuto. Las notas antiguas de NEXUS solo se exportan tras editarlas; las notas de Apple Notes se importan automáticamente. Al eliminar una nota en cualquiera de las dos apps, también se elimina de la otra. «Sincronizar ahora» fuerza una sincronización manual.",
+        text: isNativeMacApp
+          ? "Sincronización automática en ambos sentidos al abrir NEXUS y cada minuto. Las notas antiguas de NEXUS solo se exportan tras editarlas; las notas de Apple Notes se importan automáticamente. Al eliminar una nota en cualquiera de las dos apps, también se elimina de la otra. «Sincronizar ahora» fuerza una sincronización manual."
+          : "La versión web no puede acceder a Apple Notes. Usa la app de macOS para sincronizar las notas vinculadas.",
       }),
-      createElement("p", {
-        className: "text-muted",
-        text: "La primera conexión puede pedir permiso de macOS para que Python controle Apple Notes. Las notas eliminadas pueden recuperarse desde «Eliminado recientemente» de Apple Notes mientras sigan allí.",
-      }),
+      isNativeMacApp
+        ? createElement("p", {
+            className: "text-muted",
+            text: "La primera conexión puede pedir permiso de macOS para que Python controle Apple Notes. Las notas eliminadas pueden recuperarse desde «Eliminado recientemente» de Apple Notes mientras sigan allí.",
+          })
+        : createElement("p", {
+            className: "text-muted",
+            text: "Los datos de la versión web quedan guardados localmente en este navegador.",
+          }),
       createElement("div", { className: "sync-card__actions" }, [syncButton]),
       autoSyncStatus,
       status,
