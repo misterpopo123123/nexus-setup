@@ -1220,21 +1220,258 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   font-size: var(--font-size-xs);
 }
 
+.brain-header {
+  margin-bottom: var(--space-5);
+}
+
+.brain-title {
+  display: inline-flex;
+  max-width: 100%;
+  color: var(--color-text);
+  background: linear-gradient(105deg, var(--color-text) 24%, var(--color-accent) 72%, var(--color-accent-hover));
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: brain-title-pulse 5s ease-in-out infinite;
+}
+
+.brain-letter {
+  display: inline-block;
+  white-space: pre;
+}
+
+.brain-letter--space {
+  width: 0.32em;
+}
+
+.brain-title:hover .brain-letter,
+.brain-node__title:hover .brain-letter {
+  animation: brain-letter-dissolve 680ms var(--ease-out) both;
+  animation-delay: calc(var(--letter-index, 0) * 24ms);
+}
+
+@keyframes brain-title-pulse {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent));
+  }
+  50% {
+    filter: drop-shadow(0 0 14px color-mix(in srgb, var(--color-accent) 34%, transparent));
+  }
+}
+
+@keyframes brain-letter-dissolve {
+  0%,
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) scale(1);
+  }
+  48% {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(-0.3em) scale(0.82);
+  }
+}
+
+.brain-console {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: var(--space-5);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, var(--color-border));
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 12% 0%, color-mix(in srgb, var(--color-accent) 12%, transparent), transparent 58%),
+    linear-gradient(145deg, var(--color-surface), var(--color-surface-raised));
+  box-shadow: var(--shadow-panel);
+}
+
+.brain-console::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-accent) 7%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-accent) 7%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+  content: "";
+  mask-image: linear-gradient(110deg, #000, transparent 74%);
+  pointer-events: none;
+}
+
+.brain-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.brain-stat {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+}
+
+.brain-stat__value {
+  display: block;
+  color: var(--color-accent-hover);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.brain-stat__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.brain-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.brain-search {
+  flex: 1;
+  min-width: 0;
+  background: var(--color-surface);
+}
+
+.brain-filter[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+}
+
+.brain-result-count {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
 .graph-list {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: var(--space-3);
 }
 
 .graph-node {
-  padding: var(--space-3);
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: var(--space-4);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  transition: border-color var(--duration-base), background-color var(--duration-base), transform var(--duration-base);
+}
+
+.graph-node::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: var(--color-accent);
+  opacity: 0.48;
+  content: "";
+  transition: opacity var(--duration-base), box-shadow var(--duration-base);
+}
+
+.graph-node:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--color-accent) 58%, var(--color-border));
+  background: color-mix(in srgb, var(--color-accent) 5%, var(--color-surface));
+}
+
+.graph-node:hover::before {
+  opacity: 1;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--color-accent) 70%, transparent);
+}
+
+.brain-node__title {
+  display: inline-block;
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--duration-fast), transform var(--duration-fast);
+}
+
+.brain-node__title:hover {
+  color: var(--color-accent-hover);
+  transform: translateX(2px);
 }
 
 .graph-node p {
-  margin-top: var(--space-1);
+  margin-top: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
+}
+
+.brain-node__connections {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  color: var(--color-accent-hover);
+  font-size: var(--font-size-xs);
+}
+
+.brain-node__connections::before {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+  content: "";
+}
+
+.brain-filter-empty {
+  padding: var(--space-5) 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+@media (max-width: 560px) {
+  .brain-console {
+    padding: var(--space-3);
+  }
+
+  .brain-summary {
+    gap: var(--space-2);
+  }
+
+  .brain-stat {
+    padding: var(--space-2);
+  }
+
+  .brain-stat__label {
+    font-size: 0.68rem;
+  }
+
+  .brain-tools {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .brain-filter {
+    align-self: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brain-title,
+  .brain-title:hover .brain-letter,
+  .brain-node__title:hover .brain-letter {
+    animation: none;
+  }
+
+  .graph-node,
+  .brain-node__title {
+    transition: none;
+  }
 }
 
 .attachment-section {
@@ -1537,7 +1774,13 @@ const ENGLISH_TEXT = Object.freeze({
   "Nuevo proyecto": "New project", "Organiza tus proyectos y actualiza su estado a medida que avanzas.": "Organize your projects and update their status as you make progress.",
   "las notas": "notes", "los recursos": "resources", "los proyectos": "projects",
   "Eliminada": "Deleted", "Crear una nota": "Create a note", "Todavía no hay conexiones": "No connections yet",
+  "Segundo cerebro": "Second brain",
+  "Mapa de notas": "Notes map",
   "Las notas se conectan por etiquetas compartidas o referencias [[como esta]].": "Notes connect through shared tags or references [[like this]].",
+  "Filtra por título, etiqueta o nota relacionada.": "Filter by title, tag, or related note.",
+  "Solo conectadas": "Connected only", "Notas activas": "Active notes",
+  "Relaciones": "Connections", "Sin conexión": "Unlinked",
+  "Sin notas para este filtro.": "No notes match this filter.",
   "Crea notas y añade etiquetas o referencias [[al título de otra nota]] para conectarlas.": "Create notes and add tags or references [[to another note's title]] to connect them.",
   "Conectada con:": "Connected to:", "Sin conexiones todavía": "No connections yet",
   "Encuentra notas, recursos y proyectos por título, contenido o etiqueta.": "Find notes, resources, and projects by title, content, or tag.",
@@ -2956,9 +3199,20 @@ function noteConnections(notes) {
 
 function renderGraph(container) {
   const notes = storage.getCollection(COLLECTIONS.NOTES).filter((note) => !note.archived);
+  const connections = noteConnections(notes);
+  const titleText = "Segundo cerebro";
+  const animatedTitle = (tag, text, className, attrs = {}) => createElement(tag, {
+    className,
+    attrs: { ...attrs, "aria-label": text },
+  }, Array.from(text).map((character, index) => createElement("span", {
+    className: character === " " ? "brain-letter brain-letter--space" : "brain-letter",
+    text: character === " " ? undefined : character,
+    attrs: { "aria-hidden": "true", style: `--letter-index: ${index}` },
+  })));
+
   container.append(
-    createElement("header", { className: "page-header" }, [
-      createElement("h1", { className: "page-title", text: "Segundo cerebro" }),
+    createElement("header", { className: "page-header brain-header" }, [
+      animatedTitle("h1", titleText, "page-title brain-title"),
       createElement("p", { className: "page-subtitle", text: "Las notas se conectan por etiquetas compartidas o referencias [[como esta]]." }),
     ]),
   );
@@ -2972,17 +3226,93 @@ function renderGraph(container) {
     return;
   }
 
-  const nodes = noteConnections(notes).map(({ note, links }) => {
-    const linkText = links.length
-      ? `Conectada con: ${links.map((link) => link.title || "Sin título").join(", ")}`
-      : "Sin conexiones todavía";
-    return createElement("article", { className: "graph-node" }, [
-      createElement("a", { className: "item__title", text: note.title || "Sin título", attrs: { href: "#notes" } }),
-      createElement("p", { text: linkText }),
-      ...(makeTagList(note.tags) ? [makeTagList(note.tags)] : []),
-    ]);
+  const totalConnections = Math.round(connections.reduce((total, entry) => total + entry.links.length, 0) / 2);
+  const isolatedNotes = connections.filter(({ links }) => links.length === 0).length;
+  const search = createElement("input", {
+    className: "search-input brain-search",
+    attrs: {
+      type: "search",
+      placeholder: "Filtra por título, etiqueta o nota relacionada.",
+      "aria-label": "Filtra por título, etiqueta o nota relacionada.",
+    },
   });
-  container.append(createElement("div", { className: "graph-list" }, nodes));
+  const connectedOnly = createElement("button", {
+    className: "button brain-filter",
+    text: "Solo conectadas",
+    attrs: { type: "button", "aria-pressed": "false" },
+  });
+  const resultCount = createElement("p", {
+    className: "brain-result-count",
+    attrs: { role: "status", "aria-live": "polite" },
+  });
+  const nodeList = createElement("div", { className: "graph-list" });
+  const filterEmpty = createElement("p", {
+    className: "brain-filter-empty",
+    text: "Sin notas para este filtro.",
+    attrs: { hidden: "" },
+  });
+  let showConnectedOnly = false;
+
+  const renderNodes = () => {
+    const query = search.value.trim().toLocaleLowerCase();
+    const visibleConnections = connections.filter(({ note, links }) => {
+      if (showConnectedOnly && !links.length) return false;
+      if (!query) return true;
+      const searchableText = [
+        note.title,
+        note.content,
+        ...(note.tags || []),
+        ...links.map((link) => link.title),
+      ].filter(Boolean).join(" ").toLocaleLowerCase();
+      return searchableText.includes(query);
+    });
+
+    nodeList.replaceChildren(...visibleConnections.map(({ note, links }) => {
+      const linkText = links.length
+        ? `Conectada con: ${links.map((link) => link.title || "Sin título").join(", ")}`
+        : "Sin conexiones todavía";
+      const title = note.title || "Sin título";
+      const connectionCount = appSettings.language === "en"
+        ? `${links.length} ${links.length === 1 ? "connection" : "connections"}`
+        : `${links.length} ${links.length === 1 ? "conexión" : "conexiones"}`;
+      return createElement("article", { className: "graph-node" }, [
+        animatedTitle("a", title, "brain-node__title", { href: "#notes" }),
+        createElement("p", { text: linkText }),
+        createElement("span", { className: "brain-node__connections", text: connectionCount }),
+        ...(makeTagList(note.tags) ? [makeTagList(note.tags)] : []),
+      ]);
+    }));
+    filterEmpty.hidden = visibleConnections.length > 0;
+    const relationLabel = appSettings.language === "en"
+      ? `${totalConnections} ${totalConnections === 1 ? "connection" : "connections"}`
+      : `${totalConnections} ${totalConnections === 1 ? "relación" : "relaciones"}`;
+    resultCount.textContent = appSettings.language === "en"
+      ? `${visibleConnections.length} of ${notes.length} notes · ${relationLabel} · ${isolatedNotes} unlinked`
+      : `${visibleConnections.length} de ${notes.length} notas · ${relationLabel} · ${isolatedNotes} sin conexión`;
+  };
+
+  search.addEventListener("input", renderNodes);
+  connectedOnly.addEventListener("click", () => {
+    showConnectedOnly = !showConnectedOnly;
+    connectedOnly.setAttribute("aria-pressed", String(showConnectedOnly));
+    renderNodes();
+  });
+
+  container.append(createElement("section", { className: "brain-console", attrs: { "aria-label": "Mapa de notas" } }, [
+    createElement("div", { className: "brain-summary" }, [
+      ["Notas activas", notes.length],
+      ["Relaciones", totalConnections],
+      ["Sin conexión", isolatedNotes],
+    ].map(([label, value]) => createElement("div", { className: "brain-stat" }, [
+      createElement("span", { className: "brain-stat__value", text: String(value) }),
+      createElement("span", { className: "brain-stat__label", text: label }),
+    ]))),
+    createElement("div", { className: "brain-tools" }, [search, connectedOnly]),
+    resultCount,
+    nodeList,
+    filterEmpty,
+  ]));
+  renderNodes();
 }
 
 let searchTerm = "";
