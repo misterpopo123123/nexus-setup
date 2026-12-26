@@ -1,0 +1,10 @@
+*
+!.gitignore
+!NEXUS-standalone.html
+!index.html
+!manifest.webmanifest
+!service-worker.js
+!nexus-icon.svg
+!.github/
+!.github/workflows/
+!.github/workflows/pages.yml

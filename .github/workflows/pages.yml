@@ -1,0 +1,73 @@
+name: Publish NEXUS web app
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - NEXUS-standalone.html
+      - index.html
+      - manifest.webmanifest
+      - service-worker.js
+      - nexus-icon.svg
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out web files
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare web app and update manifest
+        run: |
+          mkdir -p _site
+          cp index.html NEXUS-standalone.html manifest.webmanifest service-worker.js nexus-icon.svg _site/
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          files = [
+              "index.html",
+              "NEXUS-standalone.html",
+              "manifest.webmanifest",
+              "service-worker.js",
+              "nexus-icon.svg",
+          ]
+          hashes = {
+              name: hashlib.sha256((Path("_site") / name).read_bytes()).hexdigest()
+              for name in files
+          }
+          manifest = {"revision": os.environ["GITHUB_SHA"], "files": hashes}
+          (Path("_site") / "version.json").write_text(
+              json.dumps(manifest, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload web app
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
