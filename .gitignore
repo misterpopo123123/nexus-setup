@@ -1,10 +1,17 @@
 *
 !.gitignore
+!README.md
 !NEXUS-standalone.html
 !index.html
 !manifest.webmanifest
 !service-worker.js
 !nexus-icon.svg
+!server.py
+!build-macos-app.command
+!create-macos-installer.command
+!setup.command
+!macos-app/
+!macos-app/main.swift
 !.github/
 !.github/workflows/
 !.github/workflows/pages.yml

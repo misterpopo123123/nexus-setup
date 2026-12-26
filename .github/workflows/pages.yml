@@ -1,15 +1,20 @@
-name: Publish NEXUS web app
+name: Publish NEXUS and build macOS installer
 
 on:
   push:
     branches:
       - main
     paths:
+      - README.md
       - NEXUS-standalone.html
       - index.html
       - manifest.webmanifest
       - service-worker.js
       - nexus-icon.svg
+      - server.py
+      - build-macos-app.command
+      - create-macos-installer.command
+      - macos-app/**
       - .github/workflows/pages.yml
   workflow_dispatch:
 
@@ -27,18 +32,22 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: macos-latest
     steps:
-      - name: Check out web files
+      - name: Check out NEXUS source
         uses: actions/checkout@v4
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare web app and update manifest
+      - name: Build macOS installer
+        run: NEXUS_PACKAGE_VERSION="1.0.${GITHUB_RUN_NUMBER}" ./create-macos-installer.command
+
+      - name: Prepare web app, installer, and update manifest
         run: |
-          mkdir -p _site
-          cp index.html NEXUS-standalone.html manifest.webmanifest service-worker.js nexus-icon.svg _site/
+          mkdir -p _site/downloads
+          cp index.html NEXUS-standalone.html manifest.webmanifest service-worker.js nexus-icon.svg server.py _site/
+          cp NEXUS-Installer.pkg _site/downloads/
           python3 - <<'PY'
           import hashlib
           import json
@@ -51,6 +60,7 @@ jobs:
               "manifest.webmanifest",
               "service-worker.js",
               "nexus-icon.svg",
+              "server.py",
           ]
           hashes = {
               name: hashlib.sha256((Path("_site") / name).read_bytes()).hexdigest()
@@ -63,7 +73,7 @@ jobs:
           )
           PY
 
-      - name: Upload web app
+      - name: Upload NEXUS site and installer
         uses: actions/upload-pages-artifact@v3
         with:
           path: _site
