@@ -1249,6 +1249,10 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   animation-delay: calc(var(--letter-index, 0) * 24ms);
 }
 
+.brain-title:hover .brain-letter {
+  -webkit-text-fill-color: currentColor;
+}
+
 @keyframes brain-title-pulse {
   0%,
   100% {
@@ -1265,11 +1269,13 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
     opacity: 1;
     filter: blur(0);
     transform: translateY(0) scale(1);
+    color: var(--color-accent-hover);
   }
   48% {
     opacity: 0;
     filter: blur(7px);
-    transform: translateY(-0.3em) scale(0.82);
+    transform: translateY(-0.45em) rotateX(70deg) scale(0.72);
+    color: var(--color-accent);
   }
 }
 
