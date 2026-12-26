@@ -1243,6 +1243,12 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   width: 0.32em;
 }
 
+.brain-title .brain-letter,
+.brain-node__title .brain-letter {
+  animation: brain-letter-auto-cycle 8.5s ease-in-out infinite;
+  animation-delay: calc(var(--letter-index, 0) * 110ms + var(--node-index, 0) * -1s);
+}
+
 .brain-title:hover .brain-letter,
 .brain-node__title:hover .brain-letter {
   animation: brain-letter-dissolve 680ms var(--ease-out) both;
@@ -1260,6 +1266,31 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   }
   50% {
     filter: drop-shadow(0 0 14px color-mix(in srgb, var(--color-accent) 34%, transparent));
+  }
+}
+
+@keyframes brain-letter-auto-cycle {
+  0%,
+  76%,
+  100% {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0) rotateX(0) scale(1);
+  }
+  83% {
+    opacity: 0.48;
+    filter: blur(2px);
+    transform: translateY(-0.2em) rotateX(24deg) scale(0.9);
+  }
+  87% {
+    opacity: 0;
+    filter: blur(6px);
+    transform: translateY(-0.42em) rotateX(58deg) scale(0.76);
+  }
+  93% {
+    opacity: 0.82;
+    filter: blur(1px);
+    transform: translateY(0.04em) rotateX(0) scale(1);
   }
 }
 
@@ -1327,11 +1358,24 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
+  animation: brain-stat-pulse 6.5s ease-in-out infinite;
+  animation-delay: calc(var(--stat-index, 0) * -1.4s);
 }
 
 .brain-stat__label {
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+@keyframes brain-stat-pulse {
+  0%,
+  72%,
+  100% {
+    text-shadow: 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent);
+  }
+  84% {
+    text-shadow: 0 0 16px color-mix(in srgb, var(--color-accent) 48%, transparent);
+  }
 }
 
 .brain-tools {
@@ -1351,6 +1395,21 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   border-color: var(--color-accent);
   background: var(--color-accent-soft);
   color: var(--color-accent-hover);
+}
+
+.brain-filter {
+  animation: brain-control-pulse 7s ease-in-out infinite;
+}
+
+@keyframes brain-control-pulse {
+  0%,
+  78%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent);
+  }
+  88% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 12%, transparent);
+  }
 }
 
 .brain-result-count {
@@ -1374,6 +1433,19 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface) 90%, transparent);
   transition: border-color var(--duration-base), background-color var(--duration-base), transform var(--duration-base);
+  animation: brain-card-pulse 8s ease-in-out infinite;
+  animation-delay: calc(var(--node-index, 0) * -1.2s);
+}
+
+@keyframes brain-card-pulse {
+  0%,
+  78%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 0%, transparent);
+  }
+  88% {
+    box-shadow: 0 0 22px color-mix(in srgb, var(--color-accent) 13%, transparent);
+  }
 }
 
 .graph-node::before {
@@ -1432,12 +1504,33 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   background: currentColor;
   box-shadow: 0 0 8px currentColor;
   content: "";
+  animation: brain-beacon-pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes brain-beacon-pulse {
+  0%,
+  100% {
+    opacity: 0.65;
+    box-shadow: 0 0 4px currentColor;
+  }
+  50% {
+    opacity: 1;
+    box-shadow: 0 0 11px currentColor;
+  }
 }
 
 .brain-filter-empty {
   padding: var(--space-5) 0;
   color: var(--color-text-muted);
   text-align: center;
+}
+
+.brain-empty-state .empty-state__title {
+  animation: brain-stat-pulse 6.5s ease-in-out infinite;
+}
+
+.brain-empty-state .button {
+  animation: brain-control-pulse 7s ease-in-out infinite;
 }
 
 @media (max-width: 560px) {
@@ -1469,8 +1562,19 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
 
 @media (prefers-reduced-motion: reduce) {
   .brain-title,
+  .brain-title .brain-letter,
   .brain-title:hover .brain-letter,
+  .brain-node__title .brain-letter,
   .brain-node__title:hover .brain-letter {
+    animation: none;
+  }
+
+  .brain-stat__value,
+  .brain-filter,
+  .graph-node,
+  .brain-node__connections::before,
+  .brain-empty-state .empty-state__title,
+  .brain-empty-state .button {
     animation: none;
   }
 
@@ -3207,13 +3311,13 @@ function renderGraph(container) {
   const notes = storage.getCollection(COLLECTIONS.NOTES).filter((note) => !note.archived);
   const connections = noteConnections(notes);
   const titleText = "Segundo cerebro";
-  const animatedTitle = (tag, text, className, attrs = {}) => createElement(tag, {
+  const animatedTitle = (tag, text, className, attrs = {}, nodeIndex = 0) => createElement(tag, {
     className,
     attrs: { ...attrs, "aria-label": text },
   }, Array.from(text).map((character, index) => createElement("span", {
     className: character === " " ? "brain-letter brain-letter--space" : "brain-letter",
     text: character === " " ? undefined : character,
-    attrs: { "aria-hidden": "true", style: `--letter-index: ${index}` },
+    attrs: { "aria-hidden": "true", style: `--letter-index: ${index}; --node-index: ${nodeIndex}` },
   })));
 
   container.append(
@@ -3223,12 +3327,14 @@ function renderGraph(container) {
     ]),
   );
   if (!notes.length) {
-    container.append(createEmptyState({
+    const emptyState = createEmptyState({
       title: "Todavía no hay conexiones",
       text: "Crea notas y añade etiquetas o referencias [[al título de otra nota]] para conectarlas.",
       actionLabel: "Crear una nota",
       actionHref: "#notes",
-    }));
+    });
+    emptyState.classList.add("brain-empty-state");
+    container.append(emptyState);
     return;
   }
 
@@ -3273,7 +3379,7 @@ function renderGraph(container) {
       return searchableText.includes(query);
     });
 
-    nodeList.replaceChildren(...visibleConnections.map(({ note, links }) => {
+    nodeList.replaceChildren(...visibleConnections.map(({ note, links }, nodeIndex) => {
       const linkText = links.length
         ? `Conectada con: ${links.map((link) => link.title || "Sin título").join(", ")}`
         : "Sin conexiones todavía";
@@ -3281,8 +3387,11 @@ function renderGraph(container) {
       const connectionCount = appSettings.language === "en"
         ? `${links.length} ${links.length === 1 ? "connection" : "connections"}`
         : `${links.length} ${links.length === 1 ? "conexión" : "conexiones"}`;
-      return createElement("article", { className: "graph-node" }, [
-        animatedTitle("a", title, "brain-node__title", { href: "#notes" }),
+      return createElement("article", {
+        className: "graph-node",
+        attrs: { style: `--node-index: ${nodeIndex}` },
+      }, [
+        animatedTitle("a", title, "brain-node__title", { href: "#notes" }, nodeIndex),
         createElement("p", { text: linkText }),
         createElement("span", { className: "brain-node__connections", text: connectionCount }),
         ...(makeTagList(note.tags) ? [makeTagList(note.tags)] : []),
@@ -3309,8 +3418,12 @@ function renderGraph(container) {
       ["Notas activas", notes.length],
       ["Relaciones", totalConnections],
       ["Sin conexión", isolatedNotes],
-    ].map(([label, value]) => createElement("div", { className: "brain-stat" }, [
-      createElement("span", { className: "brain-stat__value", text: String(value) }),
+    ].map(([label, value], index) => createElement("div", { className: "brain-stat" }, [
+      createElement("span", {
+        className: "brain-stat__value",
+        text: String(value),
+        attrs: { style: `--stat-index: ${index}` },
+      }),
       createElement("span", { className: "brain-stat__label", text: label }),
     ]))),
     createElement("div", { className: "brain-tools" }, [search, connectedOnly]),
