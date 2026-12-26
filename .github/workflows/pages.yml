@@ -4,18 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - README.md
-      - NEXUS-standalone.html
-      - index.html
-      - manifest.webmanifest
-      - service-worker.js
-      - nexus-icon.svg
-      - server.py
-      - build-macos-app.command
-      - create-macos-installer.command
-      - macos-app/**
-      - .github/workflows/pages.yml
   workflow_dispatch:
 
 permissions:

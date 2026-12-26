@@ -5,9 +5,9 @@ Apple Notes synchronization.
 
 ## Automatic publishing and updates
 
-Every push to `main` that changes the app, its local server, or the publishing
-workflow triggers the GitHub Actions deployment. It publishes the web app,
-`server.py`, a SHA-256 update manifest, and a freshly built macOS installer.
+Every push to `main` triggers the GitHub Actions deployment. It publishes the
+web app, `server.py`, a SHA-256 update manifest, and a freshly built macOS
+installer.
 
 - Web app: <https://misterpopo123123.github.io/nexus-setup/>
 - Latest macOS installer: <https://misterpopo123123.github.io/nexus-setup/downloads/NEXUS-Installer.pkg>
