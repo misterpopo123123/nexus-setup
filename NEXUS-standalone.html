@@ -1,0 +1,3885 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="NEXUS: tu segundo cerebro digital para notas, recursos, proyectos y conexiones.">
+  <meta id="meta-theme-color" name="theme-color" content="#08090c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="NEXUS">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./nexus-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./nexus-icon.svg">
+  <title>NEXUS · Segundo cerebro</title>
+
+  <!-- Estilos: punto de entrada único, que importa layout.css y components.css -->
+  <style>
+/* ==========================================================================
+   NEXUS · style.css
+   Archivo principal de estilos. Define tokens de diseño, tipografía base
+   y reset. Importa layout.css (estructura) y components.css (piezas).
+   ========================================================================== */
+
+
+/* --------------------------------------------------------------------------
+   1. Tokens de diseño (tema oscuro por defecto)
+   -------------------------------------------------------------------------- */
+:root {
+  /* Superficies: de más profundo a más elevado */
+  --color-bg: #08090c;
+  --color-surface: #101218;
+  --color-surface-raised: #161922;
+  --color-surface-high: #1d212c;
+  --color-border: rgba(255, 255, 255, 0.07);
+  --color-border-strong: rgba(255, 255, 255, 0.13);
+
+  /* Texto */
+  --color-text: #e8eaf0;
+  --color-text-muted: #8b91a4;
+  --color-text-subtle: #5d6375;
+
+  /* Acentos: azul eléctrico como principal, violeta solo en estados activos */
+  --color-accent: #4c7dff;
+  --color-accent-hover: #6b93ff;
+  --color-accent-soft: rgba(76, 125, 255, 0.14);
+  --color-violet: #9b6bff;
+  --color-violet-soft: rgba(155, 107, 255, 0.14);
+
+  /* Estados */
+  --color-success: #3ddc97;
+  --color-warning: #f5b84b;
+  --color-danger: #ff6b7a;
+
+  /* Tipografía */
+  --font-sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-display: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+
+  /* Espaciado y radios (radios diferenciados según jerarquía) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Profundidad: sombras por capa */
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.6);
+  --shadow-float: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
+
+  /* Movimiento */
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+
+  /* Dimensiones de la estructura */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --content-max-width: 1200px;
+
+  color-scheme: dark;
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset y base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  background-image: radial-gradient(
+    1200px 600px at 85% -10%,
+    rgba(76, 125, 255, 0.06),
+    transparent 60%
+  );
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Foco visible para navegación con teclado */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   3. Tipografía de contenido
+   -------------------------------------------------------------------------- */
+.page-title {
+  font-size: var(--font-size-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.page-subtitle {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  max-width: 60ch;
+}
+
+.section-title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.text-muted {
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   4. Animaciones de entrada: solo responden a una acción del usuario
+   -------------------------------------------------------------------------- */
+@keyframes view-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.view-enter {
+  animation: view-enter var(--duration-base) var(--ease-out) both;
+}
+
+/* --------------------------------------------------------------------------
+   5. Preferencias del sistema
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+html[data-theme="light"] {
+  color-scheme: light;
+  --color-bg: #f5f6fa;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-surface-high: #edf0f6;
+  --color-border: rgba(25, 32, 48, 0.1);
+  --color-border-strong: rgba(25, 32, 48, 0.18);
+  --color-text: #202535;
+  --color-text-muted: #596174;
+  --color-text-subtle: #737b8d;
+  --shadow-panel: 0 1px 0 rgba(255, 255, 255, 0.8) inset, 0 12px 32px -12px rgba(20, 28, 45, 0.18);
+  --shadow-float: 0 24px 60px -20px rgba(20, 28, 45, 0.28);
+}
+
+html[data-theme="light"] body {
+  background-image: radial-gradient(
+    1200px 600px at 85% -10%,
+    color-mix(in srgb, var(--color-accent) 8%, transparent),
+    transparent 60%
+  );
+}
+
+html[data-theme="light"] .topbar {
+  background: rgba(255, 255, 255, 0.84);
+}
+
+html[data-theme="light"] .nav-link:hover {
+  background: rgba(25, 32, 48, 0.04);
+}
+
+html[data-theme="light"] .notice {
+  background: color-mix(in srgb, var(--color-danger) 8%, transparent);
+}
+
+html[data-theme="light"] .form-dialog::backdrop {
+  background: rgba(20, 28, 45, 0.35);
+}
+
+html[data-accent="blue"] {
+  --color-accent: #4c7dff;
+  --color-accent-hover: #6b93ff;
+  --color-accent-soft: rgba(76, 125, 255, 0.14);
+}
+
+html[data-accent="violet"] {
+  --color-accent: #8b5cf6;
+  --color-accent-hover: #a178ff;
+  --color-accent-soft: rgba(139, 92, 246, 0.15);
+}
+
+html[data-accent="cyan"] {
+  --color-accent: #0891b2;
+  --color-accent-hover: #22b8d6;
+  --color-accent-soft: rgba(8, 145, 178, 0.15);
+}
+
+html[data-accent="teal"] {
+  --color-accent: #0f9f8f;
+  --color-accent-hover: #2ac7b2;
+  --color-accent-soft: rgba(15, 159, 143, 0.15);
+}
+
+html[data-accent="green"] {
+  --color-accent: #16a34a;
+  --color-accent-hover: #22c55e;
+  --color-accent-soft: rgba(22, 163, 74, 0.15);
+}
+
+html[data-accent="lime"] {
+  --color-accent: #65a30d;
+  --color-accent-hover: #84cc16;
+  --color-accent-soft: rgba(101, 163, 13, 0.16);
+}
+
+html[data-accent="yellow"] {
+  --color-accent: #ca8a04;
+  --color-accent-hover: #eab308;
+  --color-accent-soft: rgba(202, 138, 4, 0.16);
+}
+
+html[data-accent="orange"] {
+  --color-accent: #ea580c;
+  --color-accent-hover: #f97316;
+  --color-accent-soft: rgba(234, 88, 12, 0.15);
+}
+
+html[data-accent="red"] {
+  --color-accent: #dc2626;
+  --color-accent-hover: #ef4444;
+  --color-accent-soft: rgba(220, 38, 38, 0.15);
+}
+
+html[data-accent="rose"] {
+  --color-accent: #e11d48;
+  --color-accent-hover: #f43f5e;
+  --color-accent-soft: rgba(225, 29, 72, 0.15);
+}
+
+html[data-accent="pink"] {
+  --color-accent: #db2777;
+  --color-accent-hover: #ec4899;
+  --color-accent-soft: rgba(219, 39, 119, 0.15);
+}
+
+html[data-accent="magenta"] {
+  --color-accent: #c026d3;
+  --color-accent-hover: #d946ef;
+  --color-accent-soft: rgba(192, 38, 211, 0.15);
+}
+
+html[data-theme="light"][data-accent="blue"] { --color-accent: #3156b8; --color-accent-hover: #3156b8; }
+html[data-theme="light"][data-accent="violet"] { --color-accent: #6d28d9; --color-accent-hover: #6d28d9; }
+html[data-theme="light"][data-accent="cyan"] { --color-accent: #0e7490; --color-accent-hover: #0e7490; }
+html[data-theme="light"][data-accent="teal"] { --color-accent: #0f766e; --color-accent-hover: #0f766e; }
+html[data-theme="light"][data-accent="green"] { --color-accent: #15803d; --color-accent-hover: #15803d; }
+html[data-theme="light"][data-accent="lime"] { --color-accent: #4d7c0f; --color-accent-hover: #4d7c0f; }
+html[data-theme="light"][data-accent="yellow"] { --color-accent: #854d0e; --color-accent-hover: #854d0e; }
+html[data-theme="light"][data-accent="orange"] { --color-accent: #c2410c; --color-accent-hover: #c2410c; }
+html[data-theme="light"][data-accent="red"] { --color-accent: #b91c1c; --color-accent-hover: #b91c1c; }
+html[data-theme="light"][data-accent="rose"] { --color-accent: #be123c; --color-accent-hover: #be123c; }
+html[data-theme="light"][data-accent="pink"] { --color-accent: #be185d; --color-accent-hover: #be185d; }
+html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --color-accent-hover: #a21caf; }
+
+.settings-page {
+  max-width: 920px;
+  margin: 0 auto;
+}
+
+.settings-page__header {
+  margin-bottom: var(--space-4);
+  text-align: center;
+}
+
+.settings-page__header .page-title {
+  font-size: var(--font-size-base);
+  letter-spacing: 0;
+}
+
+.settings-page__header .page-subtitle {
+  margin-right: auto;
+  margin-left: auto;
+  font-size: var(--font-size-sm);
+}
+
+.settings-table {
+  width: min(100%, 840px);
+  margin: 0 auto;
+  border: 1px solid var(--color-border-strong);
+}
+
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr);
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.settings-row:last-child {
+  border-bottom: 0;
+}
+
+.settings-row__label,
+.settings-row__content {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.settings-row__label {
+  font-weight: 500;
+}
+
+.settings-row__content select {
+  width: min(100%, 280px);
+  margin: 0 auto;
+  border-radius: 0;
+  text-align: center;
+}
+
+.settings-row__content--colors {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.settings-row__hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.settings-colors {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+  width: min(100%, 560px);
+}
+
+.settings-color {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 38px;
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.settings-color:hover,
+.settings-color[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.settings-color__swatch {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  border-radius: 0;
+  background: var(--swatch-color);
+}
+
+.settings-row__content a {
+  color: var(--color-accent-hover);
+}
+
+@media (max-width: 560px) {
+  .settings-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2);
+  }
+
+  .settings-colors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+/* ==========================================================================
+   NEXUS · layout.css
+   Estructura de la aplicación: rejilla principal, barra lateral, cabecera
+   y reglas responsive. No define colores de componentes (ver components.css).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Rejilla principal
+   -------------------------------------------------------------------------- */
+.app-shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   2. Barra lateral
+   -------------------------------------------------------------------------- */
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+}
+
+.sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sidebar__footer {
+  margin-top: auto;
+  padding: var(--space-2);
+}
+
+.sidebar__version {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+/* --------------------------------------------------------------------------
+   3. Cabecera superior
+   -------------------------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--topbar-height);
+  padding: 0 var(--space-5);
+  background: rgba(8, 9, 12, 0.8);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.topbar__menu {
+  display: none;
+}
+
+.topbar .user-menu {
+  margin-left: auto;
+}
+
+/* --------------------------------------------------------------------------
+   4. Área de contenido
+   -------------------------------------------------------------------------- */
+.view-container {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-6);
+}
+
+/* La vista recibe el foco solo por script tras navegar: no debe mostrar contorno */
+.view-container:focus,
+.view-container:focus-visible {
+  outline: none;
+}
+
+.grid--two {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Columna vertical del dashboard: sus bloques se separan con líneas finas */
+.column {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* --------------------------------------------------------------------------
+   5. Responsive
+   -------------------------------------------------------------------------- */
+
+/* Tablet: barra lateral oculta, se abre desde el botón de menú */
+@media (max-width: 1024px) {
+    .grid--two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Móvil: la barra lateral pasa a ser un cajón deslizable */
+@media (max-width: 760px) {
+  .app-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .topbar__menu {
+    display: inline-flex;
+  }
+
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 40;
+    width: min(82vw, 290px);
+    height: 100dvh;
+    transform: translateX(-100%);
+    transition: transform var(--duration-base) var(--ease-out);
+    box-shadow: var(--shadow-float);
+  }
+
+  .sidebar.is-open {
+    transform: none;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 30;
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  .view-container {
+    padding: var(--space-5) var(--space-4);
+  }
+
+    .global-search {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   NEXUS · components.css
+   Piezas reutilizables. Jerarquía por líneas finas y espacio, no por cajas
+   anidadas: el contenido respira y el acento azul marca solo lo importante.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Marca
+   -------------------------------------------------------------------------- */
+.brand-mark {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  background: var(--color-accent);
+}
+
+.brand-name {
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   2. Navegación lateral
+   -------------------------------------------------------------------------- */
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 7px var(--space-3);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.nav-link:hover {
+  color: var(--color-text);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.nav-link.is-active {
+  color: var(--color-text);
+  background: var(--color-surface-high);
+}
+
+/* Indicador de la vista activa: único uso del violeta, junto al azul */
+.nav-link.is-active::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--color-accent), var(--color-violet));
+}
+
+.nav-link__icon {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-link.is-active .nav-link__icon {
+  color: var(--color-accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   3. Botones
+   -------------------------------------------------------------------------- */
+.icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text-muted);
+  transition: background-color var(--duration-fast), color var(--duration-fast);
+}
+
+.icon-button:hover {
+  background: var(--color-surface-high);
+  color: var(--color-text);
+}
+
+.icon-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  text-decoration: none;
+  transition: border-color var(--duration-fast), background-color var(--duration-fast);
+}
+
+.button:hover {
+  border-color: var(--color-text-subtle);
+  background: var(--color-surface-high);
+}
+
+.button--primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: #fff;
+}
+
+.button--primary:hover {
+  border-color: var(--color-accent-hover);
+  background: var(--color-accent-hover);
+}
+
+/* --------------------------------------------------------------------------
+   4. Cabecera de página
+   -------------------------------------------------------------------------- */
+.page-header {
+  margin-bottom: var(--space-6);
+}
+
+/* --------------------------------------------------------------------------
+   5. Franja de estadísticas
+   -------------------------------------------------------------------------- */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+  margin-bottom: var(--space-6);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.stat + .stat {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border);
+}
+
+.stat:hover .stat__value {
+  color: var(--color-accent-hover);
+}
+
+.stat__value {
+  font-size: var(--font-size-xl);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--duration-fast);
+}
+
+.stat__label {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+/* --------------------------------------------------------------------------
+   6. Bloques de contenido
+   -------------------------------------------------------------------------- */
+.block {
+  padding: var(--space-4) 0 var(--space-5);
+  border-top: 1px solid var(--color-border);
+}
+
+.block:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.block__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.block__link {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  text-decoration: none;
+  transition: color var(--duration-fast);
+}
+
+.block__link:hover {
+  color: var(--color-accent-hover);
+}
+
+.notice {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border-left: 2px solid var(--color-danger);
+  background: rgba(255, 107, 122, 0.06);
+  border-radius: var(--radius-sm);
+}
+
+.notice__title {
+  font-weight: 600;
+  margin-bottom: var(--space-1);
+}
+
+/* --------------------------------------------------------------------------
+   7. Listas de elementos
+   -------------------------------------------------------------------------- */
+.item-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-list li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) 0;
+  text-decoration: none;
+  color: inherit;
+}
+
+.item:hover .item__title {
+  color: var(--color-accent-hover);
+}
+
+.item__title {
+  font-size: var(--font-size-base);
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color var(--duration-fast);
+}
+
+.item__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+/* Accesos rápidos: filas de texto, no botones */
+.quick-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.quick-list__item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text);
+  text-decoration: none;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: color var(--duration-fast);
+}
+
+.quick-list__item:first-child {
+  border-top: none;
+}
+
+.quick-list__item:hover .quick-list__label {
+  color: var(--color-accent-hover);
+}
+
+.quick-list__hint {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  color: var(--color-text-subtle);
+  text-align: right;
+}
+
+/* --------------------------------------------------------------------------
+   8. Estados vacíos: frase clara con una acción, sin cajas
+   -------------------------------------------------------------------------- */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+}
+
+.empty-state__title {
+  font-weight: 500;
+}
+
+.empty-state__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+
+/* --------------------------------------------------------------------------
+   9. Menú de usuario
+   -------------------------------------------------------------------------- */
+.user-menu {
+  position: relative;
+}
+
+.user-menu__trigger {
+  padding: 0;
+  border: none;
+  background: none;
+  border-radius: 50%;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}
+
+.user-menu__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  min-width: 240px;
+  padding: var(--space-2);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-float);
+  animation: view-enter var(--duration-fast) var(--ease-out) both;
+}
+
+.user-menu__title {
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}
+
+.user-menu__item {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-align: left;
+  font-size: var(--font-size-sm);
+}
+
+.user-menu__item:hover {
+  background: var(--color-surface-high);
+}
+
+.user-menu__item--danger {
+  color: var(--color-danger);
+}
+
+/* --------------------------------------------------------------------------
+   10. Buscador global
+   -------------------------------------------------------------------------- */
+.global-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(420px, 100%);
+  padding: 0 var(--space-3);
+  height: 34px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-subtle);
+}
+
+.global-search svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.global-search input {
+  width: 100%;
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: var(--font-size-sm);
+}
+
+/* --------------------------------------------------------------------------
+   11. Notificaciones (toasts)
+   -------------------------------------------------------------------------- */
+.toast-region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  pointer-events: none;
+}
+
+.toast {
+  min-width: 260px;
+  max-width: 360px;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-high);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--shadow-float);
+  font-size: var(--font-size-sm);
+  animation: view-enter var(--duration-base) var(--ease-out) both;
+}
+
+.toast--success {
+  border-left: 2px solid var(--color-success);
+}
+
+.toast--error {
+  border-left: 2px solid var(--color-danger);
+}
+
+/* --------------------------------------------------------------------------
+   12. Adaptación de componentes a móviles
+   -------------------------------------------------------------------------- */
+@media (max-width: 760px) {
+  .global-search {
+    display: none;
+  }
+
+  .stats-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat:nth-child(3) {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.module-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.module-list {
+  border-top: 1px solid var(--color-border);
+}
+
+.module-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.module-item__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.module-item__body p {
+  margin-top: var(--space-2);
+  color: var(--color-text-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.module-item__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tag {
+  padding: 2px var(--space-2);
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-hover);
+  font-size: var(--font-size-xs);
+}
+
+.form-dialog {
+  width: min(560px, calc(100vw - 32px));
+  max-height: min(85vh, 760px);
+  overflow-y: auto;
+  padding: var(--space-5);
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-float);
+}
+
+.form-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.7);
+}
+
+.form-dialog h2 {
+  margin-bottom: var(--space-4);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.form-field input,
+.form-field textarea,
+.form-field select,
+.search-input {
+  width: 100%;
+  padding: var(--space-3);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.form-field textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+
+.button--small {
+  padding: 5px var(--space-2);
+  font-size: var(--font-size-xs);
+}
+
+.graph-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.graph-node {
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.graph-node p {
+  margin-top: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.attachment-section {
+  margin: var(--space-4) 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.attachment-section__hint,
+.attachment-status {
+  margin: var(--space-2) 0;
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.attachment-list {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.attachment-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.attachment-row__name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.attachment-row__meta {
+  color: var(--color-text-subtle);
+  font-size: var(--font-size-xs);
+}
+
+.attachment-row__actions {
+  display: flex;
+  gap: var(--space-2);
+  flex-shrink: 0;
+}
+
+.upload-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.upload-control {
+  position: relative;
+  overflow: hidden;
+}
+
+.upload-control input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-control input:disabled {
+  cursor: wait;
+}
+
+.sync-card {
+  max-width: 720px;
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.sync-card p + p {
+  margin-top: var(--space-2);
+}
+
+.sync-card__actions {
+  margin-top: var(--space-4);
+}
+
+@media (max-width: 560px) {
+  .module-item {
+    flex-direction: column;
+  }
+
+  .module-item__actions {
+    justify-content: flex-start;
+  }
+
+  .attachment-row {
+    align-items: flex-start;
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell" id="app">
+
+    <!-- Barra lateral de navegación -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
+      <div class="sidebar__brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">NEXUS</span>
+      </div>
+
+      <nav class="sidebar__nav">
+        <a class="nav-link" href="#dashboard" data-route="dashboard">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <span>Inicio</span>
+        </a>
+        <a class="nav-link" href="#notes" data-route="notes">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6V3z"/><path d="M9 12h6M9 16h4"/></svg>
+          <span>Notas</span>
+        </a>
+        <a class="nav-link" href="#library" data-route="library">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h12v16H6a2 2 0 0 0-2 2V5z"/><path d="M4 19a2 2 0 0 1 2-2h12"/></svg>
+          <span>Biblioteca</span>
+        </a>
+        <a class="nav-link" href="#projects" data-route="projects">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/></svg>
+          <span>Proyectos</span>
+        </a>
+        <a class="nav-link" href="#graph" data-route="graph">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="8" r="2.5"/><circle cx="12" cy="18" r="2.5"/><path d="M8 7.5l8 0.5M7.5 8l3.5 8M16.5 10l-3.5 6"/></svg>
+          <span>Segundo cerebro</span>
+        </a>
+        <a class="nav-link" href="#files" data-route="files">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h5l2 3h5a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5z"/><path d="M8 13h8M12 9v8"/></svg>
+          <span>Archivos</span>
+        </a>
+        <a class="nav-link" href="#apple-notes" data-route="apple-notes">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10a2 2 0 0 1 2 2v12l-4-2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12h6"/></svg>
+          <span>Apple Notes</span>
+        </a>
+        <a class="nav-link" href="#search" data-route="search">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <span>Buscar</span>
+        </a>
+        <a class="nav-link" href="#settings" data-route="settings">
+          <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.8.56l-.05.07h-3.2l-.04-.08a1.7 1.7 0 0 0-1.51-.93 1.7 1.7 0 0 0-.79.2l-.08.04-2.77-1.6.02-.09a1.7 1.7 0 0 0-.56-1.79l-.07-.05v-3.2l.08-.04a1.7 1.7 0 0 0 .73-2.3l-.04-.08 1.6-2.77.09.02a1.7 1.7 0 0 0 1.79-.56l.05-.07h3.2l.04.08a1.7 1.7 0 0 0 2.3.73l.08-.04 2.77 1.6-.02.09a1.7 1.7 0 0 0 .56 1.79l.07.05v3.2z"/></svg>
+          <span>Configuración</span>
+        </a>
+      </nav>
+
+      <div class="sidebar__footer">
+        <p class="sidebar__version">Versión 1.0 · almacenamiento local</p>
+      </div>
+    </aside>
+
+    <!-- Overlay para cerrar la barra lateral en móviles -->
+    <div class="sidebar-overlay" id="sidebar-overlay" hidden></div>
+
+    <!-- Área principal -->
+    <div class="main">
+      <header class="topbar">
+        <button class="icon-button topbar__menu" id="menu-toggle" type="button" aria-label="Abrir navegación" aria-controls="sidebar" aria-expanded="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+
+        <label class="global-search" title="Buscar notas, recursos y proyectos">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg>
+          <input id="global-search-input" type="search" placeholder="Buscar en NEXUS" aria-label="Buscar en NEXUS">
+        </label>
+
+        <div class="user-menu" id="user-menu">
+          <button class="user-menu__trigger" id="user-menu-trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-panel">
+            <span class="avatar" aria-hidden="true">N</span>
+          </button>
+          <div class="user-menu__panel" id="user-menu-panel" role="menu" hidden>
+            <p class="user-menu__title">Datos guardados en este navegador</p>
+            <button class="user-menu__item user-menu__item--danger" id="reset-data" type="button" role="menuitem">Borrar todos los datos</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- El router inserta aquí la vista activa -->
+      <main class="view-container" id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <!-- Lógica: un único punto de entrada como módulo ES -->
+  <script>
+(function () {
+'use strict';
+// ---- utils.js ----
+/**
+ * utils.js
+ * Funciones auxiliares sin estado, usadas por todos los módulos.
+ */
+
+/**
+ * Crea un elemento del DOM de forma segura.
+ * Los textos se asignan con textContent, nunca como HTML, para evitar inyecciones.
+ *
+ * @param {string} tag - Nombre de la etiqueta, por ejemplo "div".
+ * @param {Object} [options]
+ * @param {string} [options.className] - Clases CSS separadas por espacios.
+ * @param {string} [options.text] - Texto plano del elemento.
+ * @param {Object} [options.attrs] - Atributos HTML (href, type, aria-label...).
+ * @param {Array<Node|string>} [children] - Hijos a añadir en orden.
+ * @returns {HTMLElement}
+ */
+const APP_VERSION = "1.0";
+const APP_SETTINGS_KEY = "nexus:settings:v1";
+const DEFAULT_APP_SETTINGS = Object.freeze({ language: "es", theme: "dark", accent: "blue" });
+const ACCENT_COLORS = Object.freeze([
+  { id: "blue", label: "Azul", color: "#4c7dff" },
+  { id: "violet", label: "Violeta", color: "#8b5cf6" },
+  { id: "cyan", label: "Cian", color: "#0891b2" },
+  { id: "teal", label: "Turquesa", color: "#0f9f8f" },
+  { id: "green", label: "Verde", color: "#16a34a" },
+  { id: "lime", label: "Lima", color: "#65a30d" },
+  { id: "yellow", label: "Amarillo", color: "#ca8a04" },
+  { id: "orange", label: "Naranja", color: "#ea580c" },
+  { id: "red", label: "Rojo", color: "#dc2626" },
+  { id: "rose", label: "Rosa intenso", color: "#e11d48" },
+  { id: "pink", label: "Rosa", color: "#db2777" },
+  { id: "magenta", label: "Magenta", color: "#c026d3" },
+]);
+
+const ENGLISH_TEXT = Object.freeze({
+  "Inicio": "Home", "Notas": "Notes", "Biblioteca": "Library", "Proyectos": "Projects",
+  "Segundo cerebro": "Second brain", "Archivos": "Files", "Apple Notes": "Apple Notes",
+  "Buscar": "Search", "Configuración": "Settings", "Navegación principal": "Main navigation",
+  "Abrir navegación": "Open navigation", "Cerrar navegación": "Close navigation",
+  "Buscar notas, recursos y proyectos": "Search notes, resources, and projects",
+  "Buscar en NEXUS": "Search NEXUS", "Datos guardados en este navegador": "Data saved in this browser",
+  "Borrar todos los datos": "Delete all data", "Versión 1.0 · almacenamiento local": "Version 1.0 · local storage",
+  "Personaliza NEXUS": "Customize NEXUS",
+  "Interfaz": "Interface", "Idioma": "Language", "Tema": "Theme", "Color de acento": "Accent color",
+  "Oscuro": "Dark", "Claro": "Light", "Español": "Spanish", "English": "English",
+  "Elige un color para los acentos de toda la aplicación.": "Choose an accent color for the entire app.",
+  "Azul": "Blue", "Violeta": "Violet", "Cian": "Cyan", "Turquesa": "Teal",
+  "Verde": "Green", "Lima": "Lime", "Amarillo": "Yellow", "Naranja": "Orange",
+  "Rojo": "Red", "Rosa intenso": "Hot pink", "Rosa": "Pink", "Magenta": "Magenta",
+  "la nota": "the note", "el recurso": "the resource", "el proyecto": "the project",
+  "Acerca de": "About", "Versión": "Version", "Creador": "Created by",
+  "Correo electrónico": "Email", "Juan Roberto Barrera Martínez": "Juan Roberto Barrera Martínez",
+  "Preferencias guardadas.": "Preferences saved.", "No se pudieron guardar tus preferencias.": "Your preferences could not be saved.",
+  "Buenos días": "Good morning", "Buenas tardes": "Good afternoon", "Buenas noches": "Good evening",
+  "Esto es lo que tienes guardado. Hoy es": "Here's what you have saved. Today is",
+  "No se pueden guardar datos en este navegador": "Data can't be saved in this browser",
+  "Activa el almacenamiento local en la configuración del navegador y recarga la página.": "Enable local storage in your browser settings and reload the page.",
+  "Estadísticas de contenido": "Content statistics", "Recursos": "Resources",
+  "Proyectos activos": "Active projects", "Favoritas": "Favorites",
+  "Seguir avances": "Track progress",
+  "notas": "notes", "recursos": "resources", "proyectos": "projects", "archivos": "files",
+  "Buscar en tu contenido": "Search your content",
+  "Notas recientes": "Recent notes", "Ver todas": "View all", "Todavía no hay notas": "No notes yet",
+  "Todavía no hay recursos": "No resources yet", "Todavía no hay proyectos": "No projects yet",
+  "Tu primera nota aparecerá aquí en cuanto la crees.": "Your first note will appear here once you create it.",
+  "Ir a Notas": "Go to Notes", "Actividad reciente": "Recent activity", "Sin actividad todavía": "No activity yet",
+  "Los cambios en notas, recursos y proyectos aparecerán aquí.": "Changes to notes, resources, and projects will appear here.",
+  "Accesos rápidos": "Quick links", "Escribir o revisar": "Write or review", "Guardar un recurso": "Save a resource",
+  "Ver conexiones": "View connections", "Subir archivos o carpetas": "Upload files or folders",
+  "Notas favoritas": "Favorite notes", "Sin favoritas": "No favorites",
+  "Marca una nota como favorita para tenerla a mano.": "Mark a note as a favorite to keep it handy.",
+  "Ver proyectos": "View projects", "No hay proyectos activos": "No active projects",
+  "Los proyectos con estado activo aparecerán aquí.": "Projects marked as active will appear here.",
+  "Título": "Title", "Contenido": "Content", "Etiquetas (separadas por comas)": "Tags (comma-separated)",
+  "Enlace (opcional)": "Link (optional)", "Descripción": "Description", "Nombre": "Name",
+  "Estado": "Status", "activo": "active", "en pausa": "paused", "completado": "completed",
+  "Seleccionar archivos": "Select files", "Descargar": "Download", "Quitar": "Remove",
+  "Los cambios y archivos se guardan automáticamente en este navegador.": "Changes and files are saved automatically in this browser.",
+  "Archivos adjuntos": "Attachments", "Selecciona uno o varios archivos": "Select one or more files",
+  "Se almacenan en este dispositivo y no se suben a un servidor.": "They're stored on this device and aren't uploaded to a server.",
+  "Completa los campos obligatorios para guardar los cambios y archivos.": "Complete the required fields to save changes and files.",
+  "El enlace debe empezar por http:// o https://.": "The link must start with http:// or https://.",
+  "No se pudieron guardar los cambios. Inténtalo otra vez.": "Changes couldn't be saved. Try again.",
+  "Guardado en NEXUS y sincronizado con Apple Notes.": "Saved in NEXUS and synced with Apple Notes.",
+  "Guardado automáticamente en este navegador.": "Saved automatically in this browser.",
+  "Guardando cambios…": "Saving changes…",
+  "No se pudo guardar. Revisa el almacenamiento y vuelve a intentarlo.": "Couldn't save. Check storage and try again.",
+  "No se pudieron guardar los cambios.": "Changes couldn't be saved.",
+  "No se pudieron guardar los cambios. Revisa el almacenamiento del navegador.": "Changes couldn't be saved. Check your browser storage.",
+  "No se pudo preparar el modo sin conexión en este navegador.": "Offline mode couldn't be set up in this browser.",
+  "No se pudieron guardar los archivos. Revisa el almacenamiento y vuelve a intentarlo.": "Couldn't save the files. Check storage and try again.",
+  "No se pudo abrir el archivo guardado.": "The saved file couldn't be opened.",
+  "No se pudieron guardar automáticamente los cambios.": "Changes couldn't be saved automatically.",
+  "No se pudieron guardar los archivos.": "The files couldn't be saved.",
+  "No se pudo borrar el archivo; sigue en la lista para volver a intentarlo.": "Couldn't delete the file; it's still listed so you can try again.",
+  "Cerrar": "Close", "Guardar": "Save", "Editar": "Edit", "Quitar favorita": "Remove favorite",
+  "Marcar favorita": "Add to favorites", "Restaurar": "Restore", "Archivar": "Archive", "Eliminar": "Delete",
+  "Sin título": "Untitled", "Sin nombre": "Unnamed", "Archivada": "Archived", "★ Favorita": "★ Favorite",
+  "El enlace guardado no es una URL HTTP/HTTPS válida.": "The saved link isn't a valid HTTP/HTTPS URL.",
+  "Nueva nota": "New note",
+  "Escribe ideas, organiza tus apuntes y marca lo importante como favorito.": "Write down ideas, organize your notes, and mark important items as favorites.",
+  "Guardar recurso": "Save resource", "Guarda enlaces, cursos, libros y videos con sus descripciones y etiquetas.": "Save links, courses, books, and videos with descriptions and tags.",
+  "Nuevo proyecto": "New project", "Organiza tus proyectos y actualiza su estado a medida que avanzas.": "Organize your projects and update their status as you make progress.",
+  "las notas": "notes", "los recursos": "resources", "los proyectos": "projects",
+  "Eliminada": "Deleted", "Crear una nota": "Create a note", "Todavía no hay conexiones": "No connections yet",
+  "Las notas se conectan por etiquetas compartidas o referencias [[como esta]].": "Notes connect through shared tags or references [[like this]].",
+  "Crea notas y añade etiquetas o referencias [[al título de otra nota]] para conectarlas.": "Create notes and add tags or references [[to another note's title]] to connect them.",
+  "Conectada con:": "Connected to:", "Sin conexiones todavía": "No connections yet",
+  "Encuentra notas, recursos y proyectos por título, contenido o etiqueta.": "Find notes, resources, and projects by title, content, or tag.",
+  "¿Qué estás buscando?": "What are you looking for?",
+  "Escribe para empezar": "Start typing", "La búsqueda revisa títulos, contenido, enlaces y etiquetas.": "Search checks titles, content, links, and tags.",
+  "Sin resultados": "No results", "Prueba con otro término.": "Try another search term.",
+  "Sube archivos individuales o una carpeta completa. Se guardan automáticamente en este dispositivo.": "Upload individual files or an entire folder. They're saved automatically on this device.",
+  "Subir archivos": "Upload files", "Subir carpeta": "Upload folder",
+  "Los archivos quedan guardados localmente. Las carpetas conservan su ruta y estructura.": "Files are stored locally. Folders keep their paths and structure.",
+  "Todavía no hay archivos": "No files yet",
+  "Usa «Subir archivos» o «Subir carpeta». La carga se guarda sin tener que pulsar otro botón.": "Use “Upload files” or “Upload folder.” Files are saved automatically.",
+  "Apple Notes": "Apple Notes", "Sincronizar ahora": "Sync now",
+  "Conectando con Apple Notes…": "Connecting to Apple Notes…",
+  "Sincronización automática pendiente.": "Automatic sync pending.",
+  "Sincroniza notas entre Apple Notes y NEXUS en este Mac.": "Sync notes between Apple Notes and NEXUS on this Mac.",
+  "notas vinculadas entre las dos aplicaciones.": "notes linked between the two apps.",
+  "Sincronización automática en ambos sentidos al abrir NEXUS y cada minuto. Las notas antiguas de NEXUS solo se exportan tras editarlas; las notas de Apple Notes se importan automáticamente. Al eliminar una nota en cualquiera de las dos apps, también se elimina de la otra. «Sincronizar ahora» fuerza una sincronización manual.": "Two-way automatic sync when NEXUS opens and every minute. Older NEXUS notes are exported after they're edited; Apple Notes are imported automatically. Deleting a note in either app also deletes it in the other. “Sync now” starts a manual sync.",
+  "La primera conexión puede pedir permiso de macOS para que Python controle Apple Notes. Las notas eliminadas pueden recuperarse desde «Eliminado recientemente» de Apple Notes mientras sigan allí.": "The first connection may ask macOS for permission for Python to control Apple Notes. Deleted notes can be recovered from Apple Notes' “Recently Deleted” folder while they remain there.",
+  "Sincronización terminada:": "Sync complete:", "Apple Notes y NEXUS se sincronizaron.": "Apple Notes and NEXUS are in sync.",
+  "No se pudo sincronizar con Apple Notes.": "Couldn't sync with Apple Notes.",
+  "No se pudo comprobar el puente de Apple Notes.": "Couldn't check the Apple Notes bridge.",
+  "No se pudieron leer las notas de Apple Notes.": "Couldn't read Apple Notes.",
+  "No se pudo guardar en NEXUS una nota importada.": "Couldn't save an imported note in NEXUS.",
+  "No se pudo conservar la copia de conflicto.": "Couldn't keep the conflict copy.",
+  "No se pudieron guardar en NEXUS los cambios de Apple Notes.": "Couldn't save Apple Notes changes in NEXUS.",
+  "No se pudo quitar de NEXUS una nota eliminada de Apple Notes.": "Couldn't remove an Apple Notes deletion from NEXUS.",
+  "Sincronizando automáticamente con Apple Notes…": "Syncing automatically with Apple Notes…",
+  "No se pudo guardar una nota en Apple Notes.": "Couldn't save a note to Apple Notes.",
+  "No se pudo eliminar la nota de Apple Notes.": "Couldn't delete the Apple Notes note.",
+  "No se pudieron guardar los datos de los archivos.": "The file data couldn't be saved.",
+  "Se guardaron los cambios, pero no se pudieron quitar algunos archivos.": "Changes were saved, but some files couldn't be removed.",
+  "Se eliminó el registro, pero no se pudieron borrar todos sus archivos.": "The item was deleted, but not all of its files could be removed.",
+  "Se guardó y se envió a Apple Notes.": "Saved and sent to Apple Notes.",
+  "La nota se guardó y se envió a Apple Notes.": "The note was saved and sent to Apple Notes.",
+  "La nota se guardó en NEXUS; las notas archivadas no se exportan.": "The note was saved in NEXUS; archived notes aren't exported.",
+  "No se pudieron descargar los archivos.": "The files couldn't be downloaded.",
+  "El almacenamiento local no está disponible.": "Local storage isn't available.",
+  "Recurso": "Resource", "Proyecto": "Project", "Nota": "Note", "Archivo": "File",
+  "importadas": "imported", "exportadas": "exported", "actualizadas": "updated",
+  "eliminadas": "deleted", "conflictos conservados": "conflicts kept",
+  "copias de conflicto conservadas": "conflict copies kept", "adjuntos sin borrar": "attachments not deleted",
+  "conflicto conservada": "conflict kept", "conflictos conservadas": "conflicts kept",
+  "Esta sección todavía no cuenta con una vista.": "This section doesn't have a view yet.",
+  "Módulo no disponible": "Module unavailable", "Volver a Inicio": "Back to Home",
+  "Se borrarán todas las notas, recursos y proyectos guardados en este navegador. Esta acción no se puede deshacer. ¿Continuar?": "All notes, resources, and projects saved in this browser will be deleted. This can't be undone. Continue?",
+  "Se borraron todos los datos de este navegador.": "All data was deleted from this browser.",
+  "No se pudieron borrar los datos. Vuelve a intentarlo.": "Couldn't delete the data. Try again.",
+});
+
+function readAppSettings() {
+  try {
+    const stored = window.localStorage.getItem(APP_SETTINGS_KEY);
+    if (!stored) return { ...DEFAULT_APP_SETTINGS };
+    const parsed = JSON.parse(stored);
+    return {
+      language: parsed.language === "en" ? "en" : "es",
+      theme: parsed.theme === "light" ? "light" : "dark",
+      accent: ACCENT_COLORS.some(({ id }) => id === parsed.accent) ? parsed.accent : "blue",
+    };
+  } catch (error) {
+    console.error("NEXUS: no se pudieron leer las preferencias de la aplicación.", error);
+    return { ...DEFAULT_APP_SETTINGS };
+  }
+}
+
+let appSettings = readAppSettings();
+let appRouter = null;
+
+function translateText(value) {
+  if (appSettings.language !== "en" || typeof value !== "string") return value;
+  const exact = ENGLISH_TEXT[value];
+  if (exact) return exact;
+
+  let match = value.match(/^¿Eliminar «(.+)»\? Esta acción no se puede deshacer\.$/);
+  if (match) return `Delete “${match[1]}”? This can't be undone.`;
+  match = value.match(/^Versión (.+) · almacenamiento local$/);
+  if (match) return `Version ${match[1]} · local storage`;
+  if (value.startsWith("Esto es lo que tienes guardado. Hoy es ")) {
+    return `Here's what you have saved. Today is ${value.slice("Esto es lo que tienes guardado. Hoy es ".length)}`;
+  }
+  if (value.startsWith("Todavía no hay ")) {
+    return `No ${translateText(value.slice("Todavía no hay ".length))} yet`;
+  }
+  if (value.startsWith("Crea tu primer elemento para empezar a organizar ")) {
+    const kind = value.match(/organizar (.+) en NEXUS\.$/)?.[1];
+    if (kind) return `Create your first item to start organizing ${translateText(kind)} in NEXUS.`;
+  }
+  match = value.match(/^Estado: (.+)$/);
+  if (match) return `Status: ${translateText(match[1])}`;
+  match = value.match(/^(Nota|Recurso|Proyecto|Archivo) sin título$/);
+  if (match) return `Untitled ${translateText(match[1]).toLowerCase()}`;
+  match = value.match(/^(Actualizada|Actualizado) (.+)$/);
+  if (match) return `${match[1] === "Actualizada" ? "Updated" : "Updated"} ${match[2]}`;
+  match = value.match(/^(\d+) (notas?|recursos?|proyectos?|archivos?)$/);
+  if (match) {
+    const words = { nota: "note", notas: "notes", recurso: "resource", recursos: "resources", proyecto: "project", proyectos: "projects", archivo: "file", archivos: "files" };
+    return `${match[1]} ${words[match[2]]}`;
+  }
+  match = value.match(/^(\d+) notas vinculadas entre las dos aplicaciones\.$/);
+  if (match) return `${match[1]} notes linked between the two apps.`;
+  match = value.match(/^Guardando (\d+) de (\d+): (.+)$/);
+  if (match) return `Saving ${match[1]} of ${match[2]}: ${match[3]}`;
+  match = value.match(/^Se guardaron (\d+) (archivo|archivos)\.$/);
+  if (match) return `${match[1]} ${Number(match[1]) === 1 ? "file" : "files"} saved.`;
+  match = value.match(/^(Nota|Recurso|Proyecto|Archivo), (.+)$/);
+  if (match) return `${translateText(match[1])}, ${match[2]}`;
+  match = value.match(/^Se guardó (.+)\.$/);
+  if (match) return `${translateText(match[1])} was saved.`;
+  match = value.match(/^Se actualizó (.+)\.$/);
+  if (match) return `${translateText(match[1])} was updated.`;
+  match = value.match(/^Se eliminó el archivo «(.+)»\.$/);
+  if (match) return `Deleted file “${match[1]}”.`;
+  if (value.startsWith("Sincronización terminada: ")) {
+    return `Sync complete: ${translateText(value.slice("Sincronización terminada: ".length))}`;
+  }
+  if (value.startsWith("Sincronización automática activa · ")) {
+    return `Automatic sync active · ${translateText(value.slice("Sincronización automática activa · ".length))}`;
+  }
+  if (value.startsWith("Error en la sincronización automática: ")) {
+    return `Automatic sync error: ${value.slice("Error en la sincronización automática: ".length)}`;
+  }
+  if (value.startsWith("No se pudo iniciar la sincronización automática: ")) {
+    return `Couldn't start automatic sync: ${value.slice("No se pudo iniciar la sincronización automática: ".length)}`;
+  }
+  if (value.startsWith("No se pudo abrir el archivo")) return "The file couldn't be opened.";
+  if (value.startsWith("Conectada con: ")) return `Connected to: ${value.slice("Conectada con: ".length)}`;
+  if (value.startsWith("Eliminando archivo")) return value.replace("Eliminando archivo", "Deleting file");
+  if (value.startsWith("No se pudieron guardar los archivos. Revisa")) {
+    return "Couldn't save the files. Check storage and try again.";
+  }
+  match = value.match(/^Esta es la primera vez que se sincroniza desde (.+)\.$/);
+  if (match) return `This is the first sync since ${match[1]}.`;
+  value = value
+    .replace(/\bimportadas\b/g, "imported")
+    .replace(/\bexportadas\b/g, "exported")
+    .replace(/\bactualizadas\b/g, "updated")
+    .replace(/\beliminadas\b/g, "deleted")
+    .replace(/\bcopias de conflicto conservadas\b/g, "conflict copies kept")
+    .replace(/\bconflictos conservados\b/g, "conflicts kept")
+    .replace(/\badjuntos sin borrar\b/g, "attachments not deleted");
+  return value;
+}
+
+function persistAppSettings(nextSettings) {
+  try {
+    window.localStorage.setItem(APP_SETTINGS_KEY, JSON.stringify(nextSettings));
+  } catch (error) {
+    console.error("NEXUS: no se pudieron guardar las preferencias de la aplicación.", error);
+    showToast(translateText("No se pudieron guardar tus preferencias."), "error");
+    return false;
+  }
+  appSettings = nextSettings;
+  applyAppSettings();
+  if (appRouter) appRouter.handleHashChange();
+  return true;
+}
+
+function localizeShell() {
+  document.documentElement.lang = appSettings.language;
+  const labels = {
+    dashboard: "Inicio",
+    notes: "Notas",
+    library: "Biblioteca",
+    projects: "Proyectos",
+    graph: "Segundo cerebro",
+    files: "Archivos",
+    "apple-notes": "Apple Notes",
+    search: "Buscar",
+    settings: "Configuración",
+  };
+  document.querySelectorAll("[data-route]").forEach((link) => {
+    const label = labels[link.dataset.route];
+    if (label) link.querySelector("span").textContent = translateText(label);
+  });
+  document.querySelector(".sidebar").setAttribute("aria-label", translateText("Navegación principal"));
+  const version = document.querySelector(".sidebar__version");
+  version.textContent = translateText(`Versión ${APP_VERSION} · almacenamiento local`);
+  document.getElementById("menu-toggle").setAttribute(
+    "aria-label",
+    translateText(document.getElementById("menu-toggle").getAttribute("aria-expanded") === "true" ? "Cerrar navegación" : "Abrir navegación"),
+  );
+  const searchLabel = document.querySelector(".global-search");
+  searchLabel.title = translateText("Buscar notas, recursos y proyectos");
+  const searchInput = document.getElementById("global-search-input");
+  searchInput.placeholder = translateText("Buscar en NEXUS");
+  searchInput.setAttribute("aria-label", translateText("Buscar en NEXUS"));
+  document.querySelector(".user-menu__title").textContent = translateText("Datos guardados en este navegador");
+  document.getElementById("reset-data").textContent = translateText("Borrar todos los datos");
+  document.getElementById("meta-theme-color").content = appSettings.theme === "light" ? "#f5f6fa" : "#08090c";
+}
+
+function applyAppSettings() {
+  document.documentElement.dataset.theme = appSettings.theme;
+  document.documentElement.dataset.accent = appSettings.accent;
+  localizeShell();
+}
+
+function createElement(tag, options = {}, children = []) {
+  const element = document.createElement(tag);
+
+  if (options.className) {
+    element.className = options.className;
+  }
+  if (typeof options.text === "string") {
+    element.textContent = translateText(options.text);
+  }
+  if (options.attrs) {
+    for (const [name, value] of Object.entries(options.attrs)) {
+      if (value !== null && value !== undefined) {
+        element.setAttribute(name, String(["aria-label", "placeholder", "title"].includes(name) ? translateText(String(value)) : value));
+      }
+    }
+  }
+  for (const child of children) {
+    if (child === null || child === undefined) continue;
+    element.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return element;
+}
+
+/**
+ * Genera un identificador único. Usa crypto.randomUUID cuando el navegador lo ofrece.
+ * @returns {string}
+ */
+function generateId() {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `id-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+/**
+ * Devuelve la fecha actual en formato ISO (usado en createdAt y updatedAt).
+ * @returns {string}
+ */
+function nowIso() {
+  return new Date().toISOString();
+}
+
+/**
+ * Formatea una fecha ISO como texto relativo en español ("hace 3 horas").
+ * Si la fecha es antigua, devuelve la fecha completa.
+ * @param {string} isoDate
+ * @returns {string}
+ */
+function formatRelativeDate(isoDate) {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const diffSeconds = Math.round((date.getTime() - Date.now()) / 1000);
+  const absSeconds = Math.abs(diffSeconds);
+  const rtf = new Intl.RelativeTimeFormat(appSettings.language, { numeric: "auto" });
+
+  if (absSeconds < 60) return rtf.format(Math.round(diffSeconds), "second");
+  if (absSeconds < 3600) return rtf.format(Math.round(diffSeconds / 60), "minute");
+  if (absSeconds < 86400) return rtf.format(Math.round(diffSeconds / 3600), "hour");
+  if (absSeconds < 86400 * 7) return rtf.format(Math.round(diffSeconds / 86400), "day");
+  return formatDate(isoDate);
+}
+
+/**
+ * Formatea una fecha ISO como "24 dic 2026".
+ * @param {string} isoDate
+ * @returns {string}
+ */
+function formatDate(isoDate) {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat(appSettings.language, { day: "numeric", month: "short", year: "numeric" }).format(date);
+}
+
+/**
+ * Compara dos elementos por una fecha ISO, del más reciente al más antiguo.
+ * @param {string} field - Nombre del campo de fecha, por ejemplo "updatedAt".
+ * @returns {(a: Object, b: Object) => number}
+ */
+function byDateDesc(field) {
+  return (a, b) => new Date(b[field]).getTime() - new Date(a[field]).getTime();
+}
+
+/**
+ * Retrasa la ejecución de una función hasta que dejen de llegar llamadas.
+ * Evita repetir una operación cuando llegan llamadas muy seguidas.
+ * @param {Function} callback
+ * @param {number} delayMs
+ * @returns {Function}
+ */
+function debounce(callback, delayMs = 250) {
+  let timerId = null;
+  return (...args) => {
+    clearTimeout(timerId);
+    timerId = setTimeout(() => callback(...args), delayMs);
+  };
+}
+
+/**
+ * Devuelve un saludo según la hora local.
+ * @returns {string}
+ */
+function greetingForNow() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Buenos días";
+  if (hour < 20) return "Buenas tardes";
+  return "Buenas noches";
+}
+
+// ---- storage.js ----
+/**
+ * storage.js
+ * Capa de persistencia. Los módulos solo usan esta interfaz, nunca localStorage
+ * directamente. Para migrar a Supabase, basta con reemplazar esta clase manteniendo
+ * los mismos métodos.
+ *
+ * Cada colección (notes, resources, projects) se guarda como un único arreglo JSON.
+ */
+
+const STORAGE_PREFIX = "nexus:v1:";
+
+/** Colecciones reconocidas por la aplicación. Evita escribir claves por error. */
+const COLLECTIONS = Object.freeze({
+  NOTES: "notes",
+  RESOURCES: "resources",
+  PROJECTS: "projects",
+  FILES: "files",
+});
+
+class AttachmentStorage {
+  constructor() {
+    this.databaseName = "nexus:files:v1";
+    this.storeName = "attachments";
+  }
+
+  open() {
+    return new Promise((resolve, reject) => {
+      if (!window.indexedDB) {
+        reject(new Error("Este navegador no permite guardar archivos localmente."));
+        return;
+      }
+
+      const request = window.indexedDB.open(this.databaseName, 1);
+      request.onupgradeneeded = () => {
+        request.result.createObjectStore(this.storeName, { keyPath: "id" });
+      };
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error || new Error("No se pudo abrir la base de archivos."));
+      request.onblocked = () => reject(new Error("Cierra otras pestañas de NEXUS y vuelve a intentarlo."));
+    });
+  }
+
+  async save(file) {
+    const metadata = {
+      id: generateId(),
+      name: file.name,
+      relativePath: file.webkitRelativePath || file.name,
+      type: file.type || "application/octet-stream",
+      size: file.size,
+      lastModified: file.lastModified,
+    };
+    const database = await this.open();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction(this.storeName, "readwrite");
+        transaction.objectStore(this.storeName).put({ ...metadata, blob: file });
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("No se pudo guardar el archivo."));
+        transaction.onabort = () => reject(transaction.error || new Error("Se canceló el guardado del archivo."));
+      });
+      return metadata;
+    } finally {
+      database.close();
+    }
+  }
+
+  async get(id) {
+    const database = await this.open();
+    try {
+      return await new Promise((resolve, reject) => {
+        const request = database.transaction(this.storeName, "readonly").objectStore(this.storeName).get(id);
+        request.onsuccess = () => resolve(request.result || null);
+        request.onerror = () => reject(request.error || new Error("No se pudo leer el archivo."));
+      });
+    } finally {
+      database.close();
+    }
+  }
+
+  async remove(ids) {
+    if (!ids.length) return;
+    const database = await this.open();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction(this.storeName, "readwrite");
+        const store = transaction.objectStore(this.storeName);
+        ids.forEach((id) => store.delete(id));
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("No se pudo eliminar el archivo."));
+        transaction.onabort = () => reject(transaction.error || new Error("Se canceló la eliminación del archivo."));
+      });
+    } finally {
+      database.close();
+    }
+  }
+
+  async clear() {
+    const database = await this.open();
+    try {
+      await new Promise((resolve, reject) => {
+        const transaction = database.transaction(this.storeName, "readwrite");
+        transaction.objectStore(this.storeName).clear();
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("No se pudieron eliminar los archivos."));
+        transaction.onabort = () => reject(transaction.error || new Error("Se canceló el borrado de archivos."));
+      });
+    } finally {
+      database.close();
+    }
+  }
+}
+
+const attachmentStorage = new AttachmentStorage();
+
+class StorageService {
+  /**
+   * @param {string} prefix - Prefijo de las claves en localStorage.
+   */
+  constructor(prefix) {
+    this.prefix = prefix;
+  }
+
+  /**
+   * Indica si localStorage está disponible (puede estar bloqueado por el navegador).
+   * @returns {boolean}
+   */
+  isAvailable() {
+    try {
+      const testKey = `${this.prefix}__test__`;
+      window.localStorage.setItem(testKey, "1");
+      window.localStorage.removeItem(testKey);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /**
+   * Devuelve todos los elementos de una colección.
+   * Si los datos están corruptos, devuelve un arreglo vacío sin romper la aplicación.
+   * @param {string} collectionName
+   * @returns {Array<Object>}
+   */
+  getCollection(collectionName) {
+    try {
+      const raw = window.localStorage.getItem(this.prefix + collectionName);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (error) {
+      console.error(`NEXUS: no se pudo leer la colección "${collectionName}".`, error);
+      return [];
+    }
+  }
+
+  /**
+   * Reemplaza por completo una colección.
+   * @param {string} collectionName
+   * @param {Array<Object>} items
+   * @returns {boolean} true si se guardó correctamente.
+   */
+  saveCollection(collectionName, items) {
+    try {
+      window.localStorage.setItem(this.prefix + collectionName, JSON.stringify(items));
+      return true;
+    } catch (error) {
+      // Suele ocurrir al superar la cuota de almacenamiento del navegador.
+      console.error(`NEXUS: no se pudo guardar la colección "${collectionName}".`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Elimina todos los datos de NEXUS de este navegador.
+   * Solo borra claves con el prefijo de la aplicación.
+   * @returns {boolean}
+   */
+  async clearAll() {
+    try {
+      const keysToRemove = [];
+      for (let index = 0; index < window.localStorage.length; index += 1) {
+        const key = window.localStorage.key(index);
+        if (key && key.startsWith(this.prefix)) keysToRemove.push(key);
+      }
+      keysToRemove.forEach((key) => window.localStorage.removeItem(key));
+      await attachmentStorage.clear();
+      return true;
+    } catch (error) {
+      console.error("NEXUS: no se pudieron borrar los datos.", error);
+      return false;
+    }
+  }
+}
+
+/** Instancia única compartida por toda la aplicación. */
+const storage = new StorageService(STORAGE_PREFIX);
+
+// ---- ui.js ----
+/**
+ * ui.js
+ * Componentes de interfaz compartidos por todos los módulos:
+ * notificaciones y estados vacíos. Así cada módulo mantiene el mismo aspecto.
+ */
+
+
+const TOAST_DURATION_MS = 3800;
+
+/**
+ * Muestra una notificación temporal en la esquina inferior derecha.
+ * @param {string} message - Texto en lenguaje claro, sin disculpas.
+ * @param {"success"|"error"|"info"} [type="info"]
+ */
+function showToast(message, type = "info") {
+  const region = document.getElementById("toast-region");
+  if (!region) return;
+
+  const toast = createElement("div", {
+    className: `toast toast--${type}`,
+    text: message,
+    attrs: { role: type === "error" ? "alert" : "status" },
+  });
+  region.append(toast);
+
+  setTimeout(() => {
+    toast.style.transition = "opacity 200ms ease";
+    toast.style.opacity = "0";
+    setTimeout(() => toast.remove(), 220);
+  }, TOAST_DURATION_MS);
+}
+
+/**
+ * Crea un estado vacío con un título, una explicación y, opcionalmente, un enlace de acción.
+ * @param {Object} config
+ * @param {string} config.title
+ * @param {string} config.text
+ * @param {string} [config.actionLabel]
+ * @param {string} [config.actionHref]
+ * @returns {HTMLElement}
+ */
+function createEmptyState({ title, text, actionLabel, actionHref }) {
+  const children = [
+    createElement("p", { className: "empty-state__title", text: title }),
+    createElement("p", { className: "empty-state__text", text }),
+  ];
+
+  if (actionLabel && actionHref) {
+    children.push(
+      createElement(
+        "a",
+        { className: "button button--primary", text: actionLabel, attrs: { href: actionHref } },
+      ),
+    );
+  }
+
+  return createElement("div", { className: "empty-state" }, children);
+}
+
+// ---- dashboard.js ----
+/**
+ * dashboard.js
+ * Módulo A: panel de inicio. Lee los datos desde storage.js y los presenta
+ * como resumen. Si no hay contenido, muestra un estado vacío con una acción clara.
+ */
+
+
+
+
+const PROJECT_STATUS_ACTIVE = "activo";
+const RECENT_NOTES_LIMIT = 5;
+const ACTIVITY_LIMIT = 8;
+const FAVORITES_LIMIT = 5;
+
+/**
+ * Dibuja el dashboard dentro del contenedor indicado.
+ * @param {HTMLElement} container
+ */
+function renderDashboard(container) {
+  const data = loadDashboardData();
+
+  // filter(Boolean) descarta los bloques opcionales que no se muestran (por ejemplo, el aviso)
+  const parts = [
+    buildHeader(),
+    buildStorageWarning(),
+    buildStatsStrip(data),
+    buildMainGrid(data),
+  ].filter(Boolean);
+
+  container.append(...parts);
+}
+
+/**
+ * Lee todas las colecciones y calcula los datos derivados.
+ * @returns {{notes: Array, resources: Array, projects: Array, activeNotes: Array, favoriteNotes: Array, activeProjects: Array}}
+ */
+function loadDashboardData() {
+  const notes = storage.getCollection(COLLECTIONS.NOTES);
+  const resources = storage.getCollection(COLLECTIONS.RESOURCES);
+  const projects = storage.getCollection(COLLECTIONS.PROJECTS);
+
+  return {
+    notes,
+    resources,
+    projects,
+    activeNotes: notes.filter((note) => !note.archived),
+    favoriteNotes: notes.filter((note) => note.favorite && !note.archived),
+    activeProjects: projects.filter((project) => project.status === PROJECT_STATUS_ACTIVE),
+  };
+}
+
+/* --------------------------------------------------------------------------
+   Cabecera
+   -------------------------------------------------------------------------- */
+function buildHeader() {
+  const today = new Intl.DateTimeFormat(appSettings.language, { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+
+  return createElement("header", { className: "page-header" }, [
+    createElement("div", {}, [
+      createElement("h1", { className: "page-title", text: greetingForNow() }),
+      createElement("p", { className: "page-subtitle", text: `Esto es lo que tienes guardado. Hoy es ${today}.` }),
+    ]),
+  ]);
+}
+
+/**
+ * Aviso si el navegador bloquea localStorage. Devuelve null cuando no hace falta.
+ * @returns {HTMLElement|null}
+ */
+function buildStorageWarning() {
+  if (storage.isAvailable()) return null;
+
+  return createElement("div", { className: "notice", attrs: { role: "alert" } }, [
+    createElement("p", { className: "notice__title", text: "No se pueden guardar datos en este navegador" }),
+    createElement("p", {
+      className: "text-muted",
+      text: "Activa el almacenamiento local en la configuración del navegador y recarga la página.",
+    }),
+  ]);
+}
+
+/* --------------------------------------------------------------------------
+   Estadísticas: una franja horizontal, no tarjetas independientes
+   -------------------------------------------------------------------------- */
+function buildStatsStrip(data) {
+  const stats = [
+    { value: data.activeNotes.length, label: "Notas", href: "#notes" },
+    { value: data.resources.length, label: "Recursos", href: "#library" },
+    { value: data.activeProjects.length, label: "Proyectos activos", href: "#projects" },
+    { value: data.favoriteNotes.length, label: "Favoritas", href: "#notes" },
+  ];
+
+  return createElement(
+    "section",
+    { className: "stats-strip", attrs: { "aria-label": "Estadísticas de contenido" } },
+    stats.map((stat) =>
+      createElement("a", { className: "stat", attrs: { href: stat.href } }, [
+        createElement("span", { className: "stat__value", text: String(stat.value) }),
+        createElement("span", { className: "stat__label", text: stat.label }),
+      ]),
+    ),
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Rejilla principal
+   -------------------------------------------------------------------------- */
+function buildMainGrid(data) {
+  const mainColumn = createElement("div", { className: "column" }, [
+    buildRecentNotesBlock(data.activeNotes),
+    buildActivityBlock(data),
+  ]);
+
+  const sideColumn = createElement("div", { className: "column column--side" }, [
+    buildQuickAccessBlock(),
+    buildFavoritesBlock(data.favoriteNotes),
+    buildActiveProjectsBlock(data.activeProjects),
+  ]);
+
+  return createElement("div", { className: "grid--two" }, [mainColumn, sideColumn]);
+}
+
+/**
+ * Bloque con título, enlace opcional y contenido.
+ * @param {Object} config
+ * @returns {HTMLElement}
+ */
+function createBlock({ title, linkLabel, linkHref, content }) {
+  const headerChildren = [createElement("h2", { className: "section-title", text: title })];
+  if (linkLabel && linkHref) {
+    headerChildren.push(createElement("a", { className: "block__link", text: linkLabel, attrs: { href: linkHref } }));
+  }
+
+  return createElement("section", { className: "block" }, [
+    createElement("header", { className: "block__header" }, headerChildren),
+    content,
+  ]);
+}
+
+/**
+ * Lista de elementos, o un estado vacío si la lista no tiene elementos.
+ * @param {Array<HTMLElement>} items
+ * @param {Object} emptyConfig
+ * @returns {HTMLElement}
+ */
+function listOrEmpty(items, emptyConfig) {
+  if (items.length === 0) {
+    return createEmptyState(emptyConfig);
+  }
+  return createElement("ul", { className: "item-list" }, items.map((item) => createElement("li", {}, [item])));
+}
+
+/* --------------------------------------------------------------------------
+   Bloques
+   -------------------------------------------------------------------------- */
+function buildRecentNotesBlock(activeNotes) {
+  const recent = [...activeNotes].sort(byDateDesc("updatedAt")).slice(0, RECENT_NOTES_LIMIT);
+
+  const items = recent.map((note) =>
+    createElement("a", { className: "item", attrs: { href: "#notes" } }, [
+      createElement("span", { className: "item__title", text: note.title || "Sin título" }),
+      createElement("span", { className: "item__meta", text: `Actualizada ${formatRelativeDate(note.updatedAt)}` }),
+    ]),
+  );
+
+  return createBlock({
+    title: "Notas recientes",
+    linkLabel: "Ver todas",
+    linkHref: "#notes",
+    content: listOrEmpty(items, {
+      title: "Todavía no hay notas",
+      text: "Tu primera nota aparecerá aquí en cuanto la crees.",
+      actionLabel: "Ir a Notas",
+      actionHref: "#notes",
+    }),
+  });
+}
+
+/**
+ * Notas, recursos y proyectos en una sola línea de tiempo, del más reciente al más antiguo.
+ */
+function buildActivityBlock(data) {
+  const events = [
+    ...data.activeNotes.map((note) => ({ kind: "Nota", title: note.title, date: note.updatedAt || note.createdAt, href: "#notes" })),
+    ...data.resources.map((resource) => ({ kind: "Recurso", title: resource.title, date: resource.createdAt, href: "#library" })),
+    ...data.projects.map((project) => ({ kind: "Proyecto", title: project.name, date: project.updatedAt || project.createdAt, href: "#projects" })),
+  ]
+    .filter((event) => event.date)
+    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+    .slice(0, ACTIVITY_LIMIT);
+
+  const items = events.map((event) =>
+    createElement("a", { className: "item", attrs: { href: event.href } }, [
+      createElement("span", { className: "item__title", text: event.title || "Sin título" }),
+      createElement("span", { className: "item__meta", text: `${event.kind}, ${formatRelativeDate(event.date)}` }),
+    ]),
+  );
+
+  return createBlock({
+    title: "Actividad reciente",
+    content: listOrEmpty(items, {
+      title: "Sin actividad todavía",
+      text: "Los cambios en notas, recursos y proyectos aparecerán aquí.",
+    }),
+  });
+}
+
+function buildQuickAccessBlock() {
+  const actions = [
+    { label: "Notas", hint: "Escribir o revisar", href: "#notes" },
+    { label: "Biblioteca", hint: "Guardar un recurso", href: "#library" },
+    { label: "Proyectos", hint: "Seguir avances", href: "#projects" },
+    { label: "Segundo cerebro", hint: "Ver conexiones", href: "#graph" },
+    { label: "Archivos", hint: "Subir archivos o carpetas", href: "#files" },
+  ];
+
+  const rows = actions.map((action) =>
+    createElement("a", { className: "quick-list__item", attrs: { href: action.href } }, [
+      createElement("span", { className: "quick-list__label", text: action.label }),
+      createElement("span", { className: "quick-list__hint", text: action.hint }),
+    ]),
+  );
+
+  return createBlock({
+    title: "Accesos rápidos",
+    content: createElement("nav", { className: "quick-list", attrs: { "aria-label": "Accesos rápidos" } }, rows),
+  });
+}
+
+function buildFavoritesBlock(favoriteNotes) {
+  const items = [...favoriteNotes]
+    .sort(byDateDesc("updatedAt"))
+    .slice(0, FAVORITES_LIMIT)
+    .map((note) =>
+      createElement("a", { className: "item", attrs: { href: "#notes" } }, [
+        createElement("span", { className: "item__title", text: note.title || "Sin título" }),
+      ]),
+    );
+
+  return createBlock({
+    title: "Notas favoritas",
+    content: listOrEmpty(items, {
+      title: "Sin favoritas",
+      text: "Marca una nota como favorita para tenerla a mano.",
+    }),
+  });
+}
+
+function buildActiveProjectsBlock(activeProjects) {
+  const items = [...activeProjects]
+    .sort(byDateDesc("updatedAt"))
+    .map((project) =>
+      createElement("a", { className: "item", attrs: { href: "#projects" } }, [
+        createElement("span", { className: "item__title", text: project.name || "Sin nombre" }),
+        createElement("span", { className: "item__meta", text: `Actualizado ${formatRelativeDate(project.updatedAt || project.createdAt)}` }),
+      ]),
+    );
+
+  return createBlock({
+    title: "Proyectos activos",
+    linkLabel: "Ver proyectos",
+    linkHref: "#projects",
+    content: listOrEmpty(items, {
+      title: "No hay proyectos activos",
+      text: "Los proyectos con estado activo aparecerán aquí.",
+    }),
+  });
+}
+
+// ---- modules.js ----
+const NOTE_FIELDS = [
+  { name: "title", label: "Título", required: true },
+  { name: "content", label: "Contenido", multiline: true },
+  { name: "tags", label: "Etiquetas (separadas por comas)" },
+];
+
+const RESOURCE_FIELDS = [
+  { name: "title", label: "Título", required: true },
+  { name: "url", label: "Enlace (opcional)", type: "url" },
+  { name: "description", label: "Descripción", multiline: true },
+  { name: "tags", label: "Etiquetas (separadas por comas)" },
+];
+
+const PROJECT_FIELDS = [
+  { name: "name", label: "Nombre", required: true },
+  { name: "description", label: "Descripción", multiline: true },
+  { name: "status", label: "Estado", type: "select", options: ["activo", "en pausa", "completado"] },
+  { name: "tags", label: "Etiquetas (separadas por comas)" },
+];
+
+function parseTags(value) {
+  return [...new Set(value.split(",").map((tag) => tag.trim()).filter(Boolean))];
+}
+
+function itemTitle(item, kind) {
+  return item.title || item.name || `${kind} sin título`;
+}
+
+function isSafeHttpUrl(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function makeFormField(field, value = "") {
+  let control;
+  if (field.type === "select") {
+    control = createElement("select", { attrs: { name: field.name } });
+    for (const optionValue of field.options) {
+      const option = createElement("option", { text: optionValue, attrs: { value: optionValue } });
+      option.selected = optionValue === value;
+      control.append(option);
+    }
+  } else {
+    control = createElement(field.multiline ? "textarea" : "input", {
+        attrs: {
+          name: field.name,
+          ...(field.type ? { type: field.type } : {}),
+          ...(field.required ? { required: "" } : {}),
+          ...(field.multiline ? {} : { value }),
+        },
+      });
+  }
+
+  if (field.multiline) control.value = value;
+  return createElement("label", { className: "form-field" }, [
+    createElement("span", { text: field.label }),
+    control,
+  ]);
+}
+
+function formatFileSize(size) {
+  if (size < 1024) return `${size} B`;
+  const units = ["KB", "MB", "GB"];
+  let value = size / 1024;
+  let unitIndex = 0;
+  while (value >= 1024 && unitIndex < units.length - 1) {
+    value /= 1024;
+    unitIndex += 1;
+  }
+  return `${new Intl.NumberFormat(appSettings.language, { maximumFractionDigits: 1 }).format(value)} ${units[unitIndex]}`;
+}
+
+async function downloadAttachment(attachment) {
+  try {
+    const stored = await attachmentStorage.get(attachment.id);
+    if (!stored) throw new Error("No se encontró el archivo guardado en este navegador.");
+
+    const url = URL.createObjectURL(stored.blob);
+    const link = createElement("a", {
+      attrs: { href: url, download: attachment.name, rel: "noopener" },
+    });
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    console.error("NEXUS: no se pudo descargar el adjunto.", error);
+    showToast(error.message || "No se pudo abrir el archivo guardado.", "error");
+  }
+}
+
+function createAttachmentRow(attachment, onRemove) {
+  const actions = createElement("div", { className: "attachment-row__actions" });
+  if (attachment.id) {
+    const download = createElement("button", {
+      className: "button button--small",
+      text: "Descargar",
+      attrs: { type: "button" },
+    });
+    download.addEventListener("click", () => downloadAttachment(attachment));
+    actions.append(download);
+  }
+  if (onRemove) {
+    const remove = createElement("button", {
+      className: "button button--small user-menu__item--danger",
+      text: "Quitar",
+      attrs: { type: "button" },
+    });
+    remove.addEventListener("click", onRemove);
+    actions.append(remove);
+  }
+  return createElement("div", { className: "attachment-row" }, [
+    createElement("div", {}, [
+      createElement("p", { className: "attachment-row__name", text: attachment.relativePath || attachment.name }),
+      createElement("p", { className: "attachment-row__meta", text: formatFileSize(attachment.size) }),
+    ]),
+    actions,
+  ]);
+}
+
+function openItemDialog({ title, fields, item, onSave, afterSave }) {
+  const dialog = createElement("dialog", { className: "form-dialog" });
+  const form = createElement("form", { attrs: { method: "dialog" } });
+  let attachments = [...(item?.attachments || [])];
+  const pendingFiles = [];
+  const removedIds = new Set();
+  let saveTimer = null;
+  let saveQueue = Promise.resolve();
+  let isSaving = false;
+  form.append(createElement("h2", { text: title }));
+
+  for (const field of fields) {
+    let value = item?.[field.name] ?? "";
+    if (field.name === "tags" && Array.isArray(value)) value = value.join(", ");
+    if (field.name === "status" && !value) value = "activo";
+    form.append(makeFormField(field, String(value)));
+  }
+
+  const attachmentInput = createElement("input", {
+    attrs: { type: "file", name: "attachments", multiple: "", "aria-label": "Seleccionar archivos" },
+  });
+  const attachmentList = createElement("div", { className: "attachment-list" });
+  const attachmentStatus = createElement("p", {
+    className: "attachment-status",
+    attrs: { role: "status" },
+    text: "Los cambios y archivos se guardan automáticamente en este navegador.",
+  });
+  const updateAttachmentList = () => {
+    attachmentList.replaceChildren();
+    for (const attachment of attachments) {
+      attachmentList.append(createAttachmentRow(attachment, () => {
+        attachments = attachments.filter((current) => current.id !== attachment.id);
+        removedIds.add(attachment.id);
+        updateAttachmentList();
+        scheduleAutosave();
+      }));
+    }
+    for (const [index, file] of pendingFiles.entries()) {
+      attachmentList.append(createAttachmentRow({ name: file.name, size: file.size }, () => {
+        pendingFiles.splice(index, 1);
+        updateAttachmentList();
+        scheduleAutosave();
+      }));
+    }
+  };
+  attachmentInput.addEventListener("change", () => {
+    pendingFiles.push(...Array.from(attachmentInput.files || []));
+    attachmentInput.value = "";
+    updateAttachmentList();
+    scheduleAutosave();
+  });
+  form.append(createElement("section", { className: "attachment-section" }, [
+    createElement("h3", { className: "section-title", text: "Archivos adjuntos" }),
+    createElement("label", { className: "form-field" }, [
+      createElement("span", { text: "Selecciona uno o varios archivos" }),
+      attachmentInput,
+    ]),
+    createElement("p", {
+      className: "attachment-section__hint",
+      text: "Se almacenan en este dispositivo y no se suben a un servidor.",
+    }),
+    attachmentList,
+    attachmentStatus,
+  ]));
+  updateAttachmentList();
+
+  const collectValues = () => {
+    const values = Object.fromEntries(
+      [...new FormData(form).entries()].filter(([name]) => name !== "attachments"),
+    );
+    if ("tags" in values) values.tags = parseTags(String(values.tags));
+    return values;
+  };
+  const persist = async (finalSave) => {
+    if (!form.checkValidity()) {
+      attachmentStatus.textContent = translateText("Completa los campos obligatorios para guardar los cambios y archivos.");
+      if (finalSave) form.reportValidity();
+      return false;
+    }
+
+    const values = collectValues();
+    if (values.url && !isSafeHttpUrl(values.url)) {
+      attachmentStatus.textContent = translateText("El enlace debe empezar por http:// o https://.");
+      if (finalSave) showToast(attachmentStatus.textContent, "error");
+      return false;
+    }
+
+    const uploaded = [];
+    let recordSaved = false;
+    try {
+      for (const file of pendingFiles) {
+        uploaded.push(await attachmentStorage.save(file));
+      }
+
+      const nextAttachments = [...attachments, ...uploaded];
+      const saved = await onSave(values, nextAttachments, { autosave: !finalSave });
+      if (!saved) {
+        await attachmentStorage.remove(uploaded.map((attachment) => attachment.id));
+        attachmentStatus.textContent = translateText("No se pudieron guardar los cambios. Inténtalo otra vez.");
+        return false;
+      }
+
+      recordSaved = true;
+      const syncedToAppleNotes = finalSave && afterSave ? await afterSave() : false;
+      if (removedIds.size) {
+        try {
+          await attachmentStorage.remove([...removedIds]);
+        } catch (error) {
+          console.error("NEXUS: se guardaron los cambios, pero no se pudieron quitar algunos archivos.", error);
+          showToast("Se guardaron los cambios, pero no se pudieron quitar algunos archivos.", "error");
+        }
+      }
+      attachments = nextAttachments;
+      pendingFiles.length = 0;
+      removedIds.clear();
+      updateAttachmentList();
+      attachmentStatus.textContent = translateText(syncedToAppleNotes
+        ? "Guardado en NEXUS y sincronizado con Apple Notes."
+        : "Guardado automáticamente en este navegador.");
+      if (finalSave && afterSave) {
+        showToast(
+          syncedToAppleNotes
+            ? "La nota se guardó y se envió a Apple Notes."
+            : "La nota se guardó en NEXUS; las notas archivadas no se exportan.",
+          "success",
+        );
+      }
+      return true;
+    } catch (error) {
+      if (uploaded.length && !recordSaved) {
+        try {
+          await attachmentStorage.remove(uploaded.map((attachment) => attachment.id));
+        } catch (cleanupError) {
+          console.error("NEXUS: no se pudieron limpiar archivos temporales.", cleanupError);
+        }
+      }
+      throw error;
+    }
+  };
+  const scheduleAutosave = () => {
+    clearTimeout(saveTimer);
+    attachmentStatus.textContent = translateText("Guardando cambios…");
+    saveTimer = setTimeout(() => {
+      saveQueue = saveQueue
+        .then(() => persist(false))
+        .catch((error) => {
+          console.error("NEXUS: no se pudieron guardar automáticamente los cambios.", error);
+          attachmentStatus.textContent = translateText(error.message || "No se pudo guardar. Revisa el almacenamiento y vuelve a intentarlo.");
+          showToast(error.message || "No se pudieron guardar automáticamente los cambios.", "error");
+          return false;
+        });
+    }, 500);
+  };
+  form.addEventListener("input", scheduleAutosave);
+  form.addEventListener("change", scheduleAutosave);
+
+  const cancel = createElement("button", {
+    className: "button",
+    text: "Cerrar",
+    attrs: { type: "button" },
+  });
+  const closeAfterSaving = async () => {
+    clearTimeout(saveTimer);
+    saveQueue = saveQueue.then(() => persist(form.checkValidity())).catch((error) => {
+      console.error("NEXUS: no se pudieron guardar los cambios al cerrar.", error);
+      attachmentStatus.textContent = translateText(error.message || "No se pudieron guardar los cambios.");
+      showToast(error.message || "No se pudieron guardar los cambios.", "error");
+      return false;
+    });
+    await saveQueue;
+    dialog.close();
+  };
+  cancel.addEventListener("click", closeAfterSaving);
+  dialog.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    closeAfterSaving();
+  });
+  const save = createElement("button", {
+    className: "button button--primary",
+    text: "Guardar",
+    attrs: { type: "submit" },
+  });
+  form.append(createElement("div", { className: "form-dialog__actions" }, [cancel, save]));
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form.reportValidity() || isSaving) return;
+    isSaving = true;
+    save.disabled = true;
+    clearTimeout(saveTimer);
+    try {
+      saveQueue = saveQueue.then(() => persist(true));
+      if (await saveQueue) dialog.close();
+    } catch (error) {
+      console.error("NEXUS: no se pudieron guardar los cambios.", error);
+      attachmentStatus.textContent = translateText(error.message || "No se pudo guardar. Revisa el almacenamiento y vuelve a intentarlo.");
+      showToast(error.message || "No se pudieron guardar los cambios.", "error");
+    } finally {
+      isSaving = false;
+      save.disabled = false;
+    }
+  });
+  dialog.append(form);
+  dialog.addEventListener("close", () => dialog.remove(), { once: true });
+  document.body.append(dialog);
+  dialog.showModal();
+  form.querySelector("input, textarea, select")?.focus();
+}
+
+function saveItems(collection, items) {
+  if (!storage.saveCollection(collection, items)) {
+    showToast("No se pudieron guardar los cambios. Revisa el almacenamiento del navegador.", "error");
+    return false;
+  }
+  return true;
+}
+
+function makeTagList(tags = []) {
+  if (!tags.length) return null;
+  return createElement("div", { className: "tag-list", attrs: { "aria-label": "Etiquetas" } },
+    tags.map((tag) => createElement("span", { className: "tag", text: tag })),
+  );
+}
+
+function renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe }) {
+  container.replaceChildren();
+  const items = storage.getCollection(collection);
+  const itemLabel = { Nota: "la nota", Recurso: "el recurso", Proyecto: "el proyecto" }[kind];
+  const header = createElement("header", { className: "page-header" }, [
+    createElement("h1", { className: "page-title", text: title }),
+    createElement("p", { className: "page-subtitle", text: describe }),
+  ]);
+  const addButton = createElement("button", {
+    className: "button button--primary",
+    text: createLabel,
+    attrs: { type: "button" },
+  });
+  addButton.addEventListener("click", () => {
+    const draft = { id: generateId(), createdAt: nowIso() };
+    openItemDialog({
+      title: createLabel,
+      fields,
+      item: draft,
+      afterSave: collection === COLLECTIONS.NOTES
+        ? () => exportNexusNoteToApple(draft.id)
+        : undefined,
+      onSave: (values, attachments, { autosave }) => {
+        const current = storage.getCollection(collection);
+        const existing = current.find((entry) => entry.id === draft.id);
+        const record = {
+          ...draft,
+          ...existing,
+          ...values,
+          id: draft.id,
+          attachments,
+          updatedAt: nowIso(),
+        };
+        const updated = existing
+          ? current.map((entry) => entry.id === draft.id ? record : entry)
+          : [...current, record];
+        if (!saveItems(collection, updated)) return false;
+        if (!autosave) {
+          if (collection !== COLLECTIONS.NOTES) showToast(`Se guardó ${itemLabel}.`, "success");
+          renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe });
+        }
+        return true;
+      },
+    });
+  });
+  container.append(header, createElement("div", { className: "module-toolbar" }, [
+    createElement("p", { className: "text-muted", text: `${items.length} ${items.length === 1 ? kind.toLowerCase() : `${kind.toLowerCase()}s`}` }),
+    addButton,
+  ]));
+
+  if (!items.length) {
+    container.append(createEmptyState({
+      title: `Todavía no hay ${kind.toLowerCase()}s`,
+      text: `Crea tu primer elemento para empezar a organizar ${kind.toLowerCase()}s en NEXUS.`,
+      actionLabel: createLabel,
+      actionHref: "#",
+    }));
+    container.querySelector(".empty-state a")?.addEventListener("click", (event) => {
+      event.preventDefault();
+      addButton.click();
+    });
+    return;
+  }
+
+  const list = createElement("div", { className: "module-list" });
+  for (const item of [...items].sort(byDateDesc("updatedAt"))) {
+    const body = createElement("div", { className: "module-item__body" }, [
+      createElement("h2", { className: "section-title", text: item[nameField] || "Sin título" }),
+    ]);
+    const description = item.description || item.content;
+    if (description) body.append(createElement("p", { text: description }));
+    if (item.url && isSafeHttpUrl(item.url)) {
+      const link = createElement("a", {
+        className: "block__link",
+        text: item.url,
+        attrs: { href: item.url, target: "_blank", rel: "noopener noreferrer" },
+      });
+      body.append(link);
+    } else if (item.url) {
+      body.append(createElement("p", { className: "item__meta", text: "El enlace guardado no es una URL HTTP/HTTPS válida." }));
+    }
+    if (item.status) body.append(createElement("p", { className: "item__meta", text: `Estado: ${item.status}` }));
+    if (item.archived) body.append(createElement("p", { className: "item__meta", text: "Archivada" }));
+    if (item.favorite) body.append(createElement("p", { className: "item__meta", text: "★ Favorita" }));
+    const tagList = makeTagList(item.tags);
+    if (tagList) body.append(tagList);
+    if (item.attachments?.length) {
+      body.append(createElement("h3", { className: "item__meta", text: "Archivos adjuntos" }));
+      item.attachments.forEach((attachment) => body.append(createAttachmentRow(attachment)));
+    }
+
+    const actions = createElement("div", { className: "module-item__actions" });
+    const addAction = (label, callback, danger = false) => {
+      const button = createElement("button", {
+        className: `button button--small${danger ? " user-menu__item--danger" : ""}`,
+        text: label,
+        attrs: { type: "button" },
+      });
+      button.addEventListener("click", callback);
+      actions.append(button);
+    };
+
+    addAction("Editar", () => openItemDialog({
+      title: `Editar ${kind.toLowerCase()}`,
+      fields,
+      item,
+      afterSave: collection === COLLECTIONS.NOTES
+        ? () => exportNexusNoteToApple(item.id)
+        : undefined,
+      onSave: (values, attachments, { autosave }) => {
+        const current = storage.getCollection(collection);
+        const existing = current.find((entry) => entry.id === item.id);
+        if (!existing) return false;
+        const updated = current.map((entry) => entry.id === item.id
+          ? { ...entry, ...values, attachments, updatedAt: nowIso() }
+          : entry,
+        );
+        if (!saveItems(collection, updated)) return false;
+        if (!autosave) {
+          if (collection !== COLLECTIONS.NOTES) showToast(`Se actualizó ${itemLabel}.`, "success");
+          renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe });
+        }
+        return true;
+      },
+    }));
+
+    if (kind === "Nota") {
+      addAction(item.favorite ? "Quitar favorita" : "Marcar favorita", () => {
+        const updated = storage.getCollection(collection).map((current) =>
+          current.id === item.id ? { ...current, favorite: !current.favorite, updatedAt: nowIso() } : current,
+        );
+        if (!saveItems(collection, updated)) return;
+        renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe });
+      });
+      addAction(item.archived ? "Restaurar" : "Archivar", () => {
+        const updated = storage.getCollection(collection).map((current) =>
+          current.id === item.id ? { ...current, archived: !current.archived, updatedAt: nowIso() } : current,
+        );
+        if (!saveItems(collection, updated)) return;
+        renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe });
+      });
+    }
+
+    addAction("Eliminar", async () => {
+      if (!window.confirm(translateText(`¿Eliminar «${itemTitle(item, kind)}»? Esta acción no se puede deshacer.`))) return;
+
+      if (collection === COLLECTIONS.NOTES && item.appleNoteId) {
+        try {
+          await queueAppleNotesOperation(() => deleteAppleNote(item.appleNoteId));
+        } catch (error) {
+          console.error("NEXUS: no se pudo eliminar la nota vinculada en Apple Notes.", error);
+          showToast(error.message || "No se pudo eliminar la nota de Apple Notes.", "error");
+          return;
+        }
+      }
+
+      const updated = storage.getCollection(collection).filter((current) => current.id !== item.id);
+      if (!saveItems(collection, updated)) return;
+      try {
+        const attachmentIds = (item.attachments || []).map((attachment) => attachment.id);
+        if (attachmentIds.length) await attachmentStorage.remove(attachmentIds);
+      } catch (error) {
+        console.error("NEXUS: se eliminó el registro, pero no sus archivos adjuntos.", error);
+        showToast("Se eliminó el registro, pero no se pudieron borrar todos sus archivos.", "error");
+      }
+      showToast(`Se eliminó ${itemLabel}.`, "success");
+      renderCollection(container, { kind, collection, fields, title, createLabel, nameField, describe });
+    }, true);
+
+    list.append(createElement("article", { className: "module-item" }, [
+      body,
+      actions,
+    ]));
+  }
+  container.append(list);
+}
+
+function renderNotes(container) {
+  renderCollection(container, {
+    kind: "Nota",
+    collection: COLLECTIONS.NOTES,
+    fields: NOTE_FIELDS,
+    title: "Notas",
+    createLabel: "Nueva nota",
+    nameField: "title",
+    describe: "Escribe ideas, organiza tus apuntes y marca lo importante como favorito.",
+  });
+}
+
+function renderLibrary(container) {
+  renderCollection(container, {
+    kind: "Recurso",
+    collection: COLLECTIONS.RESOURCES,
+    fields: RESOURCE_FIELDS,
+    title: "Biblioteca",
+    createLabel: "Guardar recurso",
+    nameField: "title",
+    describe: "Guarda enlaces, cursos, libros y videos con sus descripciones y etiquetas.",
+  });
+}
+
+function renderProjects(container) {
+  renderCollection(container, {
+    kind: "Proyecto",
+    collection: COLLECTIONS.PROJECTS,
+    fields: PROJECT_FIELDS,
+    title: "Proyectos",
+    createLabel: "Nuevo proyecto",
+    nameField: "name",
+    describe: "Organiza tus proyectos y actualiza su estado a medida que avanzas.",
+  });
+}
+
+function noteConnections(notes) {
+  return notes.map((note) => {
+    const tags = new Set(note.tags || []);
+    const references = (note.content || "").match(/\[\[([^\]]+)\]\]/g) || [];
+    const referencedTitles = references.map((reference) => reference.slice(2, -2).trim().toLocaleLowerCase());
+    const links = notes.filter((other) => {
+      if (other.id === note.id) return false;
+      const sharedTag = (other.tags || []).some((tag) => tags.has(tag));
+      const directReference = referencedTitles.includes((other.title || "").toLocaleLowerCase());
+      const reverseReference = ((other.content || "").match(/\[\[([^\]]+)\]\]/g) || [])
+        .some((reference) => reference.slice(2, -2).trim().toLocaleLowerCase() === (note.title || "").toLocaleLowerCase());
+      return sharedTag || directReference || reverseReference;
+    });
+    return { note, links };
+  });
+}
+
+function renderGraph(container) {
+  const notes = storage.getCollection(COLLECTIONS.NOTES).filter((note) => !note.archived);
+  container.append(
+    createElement("header", { className: "page-header" }, [
+      createElement("h1", { className: "page-title", text: "Segundo cerebro" }),
+      createElement("p", { className: "page-subtitle", text: "Las notas se conectan por etiquetas compartidas o referencias [[como esta]]." }),
+    ]),
+  );
+  if (!notes.length) {
+    container.append(createEmptyState({
+      title: "Todavía no hay conexiones",
+      text: "Crea notas y añade etiquetas o referencias [[al título de otra nota]] para conectarlas.",
+      actionLabel: "Crear una nota",
+      actionHref: "#notes",
+    }));
+    return;
+  }
+
+  const nodes = noteConnections(notes).map(({ note, links }) => {
+    const linkText = links.length
+      ? `Conectada con: ${links.map((link) => link.title || "Sin título").join(", ")}`
+      : "Sin conexiones todavía";
+    return createElement("article", { className: "graph-node" }, [
+      createElement("a", { className: "item__title", text: note.title || "Sin título", attrs: { href: "#notes" } }),
+      createElement("p", { text: linkText }),
+      ...(makeTagList(note.tags) ? [makeTagList(note.tags)] : []),
+    ]);
+  });
+  container.append(createElement("div", { className: "graph-list" }, nodes));
+}
+
+let searchTerm = "";
+
+function searchRecords(query) {
+  const normalized = query.trim().toLocaleLowerCase();
+  if (!normalized) return [];
+  const records = [
+    ...storage.getCollection(COLLECTIONS.NOTES).map((item) => ({ item, kind: "Nota", route: "notes", text: `${item.title || ""} ${item.content || ""} ${(item.tags || []).join(" ")} ${(item.attachments || []).map((file) => file.name).join(" ")}` })),
+    ...storage.getCollection(COLLECTIONS.RESOURCES).map((item) => ({ item, kind: "Recurso", route: "library", text: `${item.title || ""} ${item.description || ""} ${item.url || ""} ${(item.tags || []).join(" ")} ${(item.attachments || []).map((file) => file.name).join(" ")}` })),
+    ...storage.getCollection(COLLECTIONS.PROJECTS).map((item) => ({ item, kind: "Proyecto", route: "projects", text: `${item.name || ""} ${item.description || ""} ${item.status || ""} ${(item.tags || []).join(" ")} ${(item.attachments || []).map((file) => file.name).join(" ")}` })),
+    ...storage.getCollection(COLLECTIONS.FILES).map((item) => ({ item, kind: "Archivo", route: "files", text: `${item.name || ""} ${item.relativePath || ""}` })),
+  ];
+  return records.filter(({ item, text }) =>
+    !item.archived && text.toLocaleLowerCase().includes(normalized),
+  );
+}
+
+function renderSearch(container) {
+  container.append(createElement("header", { className: "page-header" }, [
+    createElement("h1", { className: "page-title", text: "Buscar" }),
+    createElement("p", { className: "page-subtitle", text: "Encuentra notas, recursos y proyectos por título, contenido o etiqueta." }),
+  ]));
+  const input = createElement("input", {
+    className: "search-input",
+    attrs: { type: "search", placeholder: "¿Qué estás buscando?", "aria-label": "Buscar en tu contenido" },
+  });
+  input.value = searchTerm;
+  const results = createElement("div", { className: "module-list", attrs: { "aria-live": "polite" } });
+  const updateResults = () => {
+    searchTerm = input.value;
+    results.replaceChildren();
+    const matches = searchRecords(searchTerm);
+    if (!searchTerm.trim()) {
+      results.append(createEmptyState({ title: "Escribe para empezar", text: "La búsqueda revisa títulos, contenido, enlaces y etiquetas." }));
+      return;
+    }
+    if (!matches.length) {
+      results.append(createEmptyState({ title: "Sin resultados", text: "Prueba con otro término." }));
+      return;
+    }
+    for (const match of matches) {
+      const name = itemTitle(match.item, match.kind);
+      const summary = match.item.content || match.item.description || match.item.url
+        || (match.kind === "Archivo" ? `${match.item.type} · ${formatFileSize(match.item.size)}` : "");
+      const result = createElement("a", { className: "module-item", attrs: { href: `#${match.route}` } }, [
+        createElement("div", { className: "module-item__body" }, [
+          createElement("span", { className: "item__meta", text: match.kind }),
+          createElement("h2", { className: "section-title", text: name }),
+          ...(summary ? [createElement("p", { text: summary })] : []),
+          ...(makeTagList(match.item.tags) ? [makeTagList(match.item.tags)] : []),
+        ]),
+      ]);
+      results.append(result);
+    }
+  };
+  input.addEventListener("input", updateResults);
+  container.append(input, results);
+  updateResults();
+}
+
+function renderFiles(container) {
+  container.replaceChildren();
+  const files = storage.getCollection(COLLECTIONS.FILES)
+    .sort((a, b) => (a.relativePath || a.name).localeCompare(b.relativePath || b.name, appSettings.language));
+  const status = createElement("p", {
+    className: "attachment-status",
+    attrs: { role: "status", "aria-live": "polite" },
+  });
+  const controls = [];
+  const addUploadControl = (label, inputAttrs) => {
+    const input = createElement("input", {
+      attrs: { type: "file", multiple: "", "aria-label": label, ...inputAttrs },
+    });
+    controls.push(input);
+    input.addEventListener("change", () => {
+      const selectedFiles = Array.from(input.files || []);
+      input.value = "";
+      uploadSelectedFiles(selectedFiles);
+    });
+    return createElement("label", { className: "button button--primary upload-control" }, [
+      createElement("span", { text: label }),
+      input,
+    ]);
+  };
+  const uploadSelectedFiles = async (selectedFiles) => {
+    if (!selectedFiles.length) return;
+    controls.forEach((input) => { input.disabled = true; });
+    const uploaded = [];
+    try {
+      for (const [index, file] of selectedFiles.entries()) {
+        status.textContent = translateText(`Guardando ${index + 1} de ${selectedFiles.length}: ${file.name}`);
+        uploaded.push({ ...await attachmentStorage.save(file), createdAt: nowIso() });
+      }
+
+      const updated = [...storage.getCollection(COLLECTIONS.FILES), ...uploaded];
+      if (!saveItems(COLLECTIONS.FILES, updated)) {
+        await attachmentStorage.remove(uploaded.map((file) => file.id));
+        status.textContent = translateText("No se pudieron guardar los datos de los archivos.");
+        controls.forEach((input) => { input.disabled = false; });
+        return;
+      }
+
+      showToast(`Se guardaron ${uploaded.length} ${uploaded.length === 1 ? "archivo" : "archivos"}.`, "success");
+      renderFiles(container);
+    } catch (error) {
+      try {
+        await attachmentStorage.remove(uploaded.map((file) => file.id));
+      } catch (cleanupError) {
+        console.error("NEXUS: no se pudieron limpiar archivos de una carga fallida.", cleanupError);
+      }
+      console.error("NEXUS: no se pudieron guardar los archivos seleccionados.", error);
+      status.textContent = translateText("No se pudieron guardar los archivos. Revisa el almacenamiento y vuelve a intentarlo.");
+      showToast(error.message || "No se pudieron guardar los archivos.", "error");
+      controls.forEach((input) => { input.disabled = false; });
+    }
+  };
+
+  container.append(
+    createElement("header", { className: "page-header" }, [
+      createElement("h1", { className: "page-title", text: "Archivos" }),
+      createElement("p", { className: "page-subtitle", text: "Sube archivos individuales o una carpeta completa. Se guardan automáticamente en este dispositivo." }),
+    ]),
+    createElement("div", { className: "upload-controls" }, [
+      addUploadControl("Subir archivos", {}),
+      addUploadControl("Subir carpeta", { webkitdirectory: "", directory: "" }),
+    ]),
+    createElement("p", {
+      className: "attachment-section__hint",
+      text: "Los archivos quedan guardados localmente. Las carpetas conservan su ruta y estructura.",
+    }),
+    status,
+  );
+
+  if (!files.length) {
+    container.append(createEmptyState({
+      title: "Todavía no hay archivos",
+      text: "Usa «Subir archivos» o «Subir carpeta». La carga se guarda sin tener que pulsar otro botón.",
+    }));
+    return;
+  }
+
+  const list = createElement("div", { className: "module-list" });
+  for (const file of files) {
+    const row = createAttachmentRow(file, async () => {
+      if (!window.confirm(translateText(`¿Eliminar «${file.relativePath || file.name}»? Esta acción no se puede deshacer.`))) return;
+      try {
+        await attachmentStorage.remove([file.id]);
+      } catch (error) {
+        console.error("NEXUS: no se pudo eliminar el archivo local.", error);
+        showToast(error.message || "No se pudo borrar el archivo; sigue en la lista para volver a intentarlo.", "error");
+        return;
+      }
+      const updated = storage.getCollection(COLLECTIONS.FILES).filter((stored) => stored.id !== file.id);
+      if (!saveItems(COLLECTIONS.FILES, updated)) return;
+      showToast(`Se eliminó el archivo «${file.relativePath || file.name}».`, "success");
+      renderFiles(container);
+    });
+    list.append(row);
+  }
+  container.append(list);
+}
+
+function appleSnapshot(note, appleNote) {
+  return {
+    ...note,
+    appleNoteId: appleNote.id,
+    appleLastNexusTitle: note.title || "",
+    appleLastNexusContent: note.content || "",
+    appleLastAppleTitle: appleNote.title || "",
+    appleLastAppleContent: appleNote.body || "",
+    updatedAt: nowIso(),
+  };
+}
+
+const APPLE_NOTES_AUTO_SYNC_INTERVAL_MS = 60_000;
+const APPLE_NOTES_AUTO_SYNC_SINCE_KEY = `${STORAGE_PREFIX}apple-notes-auto-sync-since`;
+let appleNotesSyncPromise = null;
+let appleNotesOperationQueue = Promise.resolve();
+let appleNotesAutoSyncStatus = "Sincronización automática pendiente.";
+
+function queueAppleNotesOperation(operation) {
+  const queued = appleNotesOperationQueue.then(operation, operation);
+  appleNotesOperationQueue = queued.catch(() => undefined);
+  return queued;
+}
+
+function exportNexusNoteToApple(noteId) {
+  return queueAppleNotesOperation(async () => {
+    const currentNotes = storage.getCollection(COLLECTIONS.NOTES);
+    const note = currentNotes.find((current) => current.id === noteId);
+    if (!note || note.archived) return false;
+
+    const appleNote = await upsertAppleNote(
+      note.appleNoteId || "",
+      note.title || "Nota de NEXUS",
+      note.content || "",
+    );
+    const syncedNote = appleSnapshot(note, appleNote);
+    const updatedNotes = currentNotes.map((current) => current.id === noteId ? syncedNote : current);
+    if (!storage.saveCollection(COLLECTIONS.NOTES, updatedNotes)) {
+      throw new Error("Apple Notes se actualizó, pero NEXUS no pudo guardar el enlace de la nota.");
+    }
+    return true;
+  });
+}
+
+function runAppleNotesSync(options = {}) {
+  if (appleNotesSyncPromise) return appleNotesSyncPromise;
+  appleNotesSyncPromise = queueAppleNotesOperation(() => syncAppleNotes(options)).finally(() => {
+    appleNotesSyncPromise = null;
+  });
+  return appleNotesSyncPromise;
+}
+
+function getAppleNotesAutoSyncSince() {
+  const stored = window.localStorage.getItem(APPLE_NOTES_AUTO_SYNC_SINCE_KEY);
+  if (stored && Number.isFinite(Date.parse(stored))) return stored;
+
+  const startedAt = nowIso();
+  window.localStorage.setItem(APPLE_NOTES_AUTO_SYNC_SINCE_KEY, startedAt);
+  return startedAt;
+}
+
+function setAppleNotesAutoSyncStatus(message) {
+  appleNotesAutoSyncStatus = message;
+  const status = document.querySelector(".apple-notes-auto-sync-status");
+  if (status) status.textContent = translateText(message);
+  const linkedCount = document.querySelector(".apple-notes-linked-count");
+  if (linkedCount) {
+    const linked = storage.getCollection(COLLECTIONS.NOTES).filter((note) => note.appleNoteId).length;
+    linkedCount.textContent = translateText(`${linked} notas vinculadas entre las dos aplicaciones.`);
+  }
+}
+
+async function runAppleNotesAutoSync(exportSince) {
+  setAppleNotesAutoSyncStatus("Sincronizando automáticamente con Apple Notes…");
+  try {
+    const result = await runAppleNotesSync({ exportSince });
+    setAppleNotesAutoSyncStatus(
+      `Sincronización automática activa · ${result.imported} importadas · ${result.exported} exportadas · ${result.updated} actualizadas · ${result.deleted} eliminadas · ${result.conflicts} conflictos conservados${result.attachmentCleanupFailures ? ` · ${result.attachmentCleanupFailures} adjuntos sin borrar` : ""}.`,
+    );
+  } catch (error) {
+    console.error("NEXUS: falló la sincronización automática con Apple Notes.", error);
+    setAppleNotesAutoSyncStatus(`Error en la sincronización automática: ${error.message || "No se pudo sincronizar."}`);
+  }
+}
+
+async function initializeAppleNotesAutoSync() {
+  try {
+    const response = await fetch("/api/health", { headers: { Accept: "application/json" } });
+    const health = await response.json();
+    if (!response.ok) throw new Error(health.error || "No se pudo comprobar el puente de Apple Notes.");
+    if (health.appleNotes !== true) {
+      setAppleNotesAutoSyncStatus("La sincronización automática de Apple Notes solo está disponible en macOS.");
+      return;
+    }
+
+    const exportSince = getAppleNotesAutoSyncSince();
+    window.setInterval(() => {
+      void runAppleNotesAutoSync(exportSince);
+    }, APPLE_NOTES_AUTO_SYNC_INTERVAL_MS);
+    void runAppleNotesAutoSync(exportSince);
+  } catch (error) {
+    console.error("NEXUS: no se pudo iniciar la sincronización automática con Apple Notes.", error);
+    setAppleNotesAutoSyncStatus(`No se pudo iniciar la sincronización automática: ${error.message || "Error desconocido."}`);
+  }
+}
+
+async function syncAppleNotes({ exportSince = null } = {}) {
+  const response = await fetch("/api/apple-notes", { headers: { Accept: "application/json" } });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "No se pudieron leer las notas de Apple Notes.");
+  if (!Array.isArray(payload.notes)) throw new Error("Apple Notes devolvió una lista de notas no válida.");
+  if (payload.notes.some((note) =>
+    !note
+    || typeof note.id !== "string"
+    || !note.id.trim()
+    || typeof note.title !== "string"
+    || typeof note.body !== "string",
+  )) {
+    throw new Error("Apple Notes devolvió una nota con datos no válidos.");
+  }
+
+  let localNotes = storage.getCollection(COLLECTIONS.NOTES);
+  let imported = 0;
+  let exported = 0;
+  let updated = 0;
+  let deleted = 0;
+  let conflicts = 0;
+  let attachmentCleanupFailures = 0;
+  const appleNoteIds = new Set(payload.notes.map((note) => note.id));
+  const syncTimestamp = nowIso();
+
+  for (const appleNote of payload.notes) {
+    let localNote = localNotes.find((note) => note.appleNoteId === appleNote.id);
+    if (!localNote) {
+      const importedNote = appleSnapshot({
+        id: generateId(),
+        title: appleNote.title || "Nota de Apple Notes",
+        content: appleNote.body || "",
+        tags: [],
+        createdAt: syncTimestamp,
+        updatedAt: syncTimestamp,
+      }, appleNote);
+      const nextNotes = [...localNotes, importedNote];
+      if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+        throw new Error("No se pudo guardar en NEXUS una nota importada.");
+      }
+      localNotes = nextNotes;
+      imported += 1;
+      continue;
+    }
+
+    const appleChanged =
+      (appleNote.title || "") !== (localNote.appleLastAppleTitle || "")
+      || (appleNote.body || "") !== (localNote.appleLastAppleContent || "");
+    const nexusChanged =
+      (localNote.title || "") !== (localNote.appleLastNexusTitle || "")
+      || (localNote.content || "") !== (localNote.appleLastNexusContent || "");
+
+    if (appleChanged && nexusChanged) {
+      const conflictNote = {
+        id: generateId(),
+        title: `${appleNote.title || "Nota"} (copia de conflicto ${new Date().toLocaleDateString("es")})`,
+        content: appleNote.body || "",
+        tags: [...new Set([...(localNote.tags || []), "conflicto-apple-notes"])],
+        conflictCopy: true,
+        createdAt: syncTimestamp,
+        updatedAt: syncTimestamp,
+      };
+      const reconciledNote = appleSnapshot(localNote, appleNote);
+      const nextNotes = [
+        ...localNotes.map((note) => note.id === localNote.id ? reconciledNote : note),
+        conflictNote,
+      ];
+      if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+        throw new Error("No se pudo conservar la copia de conflicto.");
+      }
+      localNotes = nextNotes;
+      conflicts += 1;
+      continue;
+    } else if (appleChanged) {
+      const adopted = {
+        ...localNote,
+        title: appleNote.title || localNote.title,
+        content: appleNote.body || "",
+        updatedAt: syncTimestamp,
+      };
+      const nextNotes = localNotes.map((note) => note.id === localNote.id ? adopted : note);
+      if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+        throw new Error("No se pudieron guardar en NEXUS los cambios de Apple Notes.");
+      }
+      localNotes = nextNotes;
+      localNote = adopted;
+      updated += 1;
+    }
+
+    if (nexusChanged || appleChanged) {
+      const shouldExport = nexusChanged;
+      const syncedApple = shouldExport
+        ? await upsertAppleNote(localNote.appleNoteId, localNote.title, localNote.content || "")
+        : appleNote;
+      const syncedNote = appleSnapshot(localNote, syncedApple);
+      const nextNotes = localNotes.map((note) => note.id === localNote.id ? syncedNote : note);
+      if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+        throw new Error("Apple Notes se actualizó, pero NEXUS no pudo guardar el estado de sincronización.");
+      }
+      localNotes = nextNotes;
+      if (shouldExport) exported += 1;
+    }
+  }
+
+  for (const localNote of [...localNotes]) {
+    if (!localNote.appleNoteId || appleNoteIds.has(localNote.appleNoteId)) continue;
+
+    const nextNotes = localNotes.filter((note) => note.id !== localNote.id);
+    if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+      throw new Error("No se pudo quitar de NEXUS una nota eliminada de Apple Notes.");
+    }
+    localNotes = nextNotes;
+    deleted += 1;
+
+    const attachmentIds = (localNote.attachments || []).map((attachment) => attachment.id);
+    if (attachmentIds.length) {
+      try {
+        await attachmentStorage.remove(attachmentIds);
+      } catch (error) {
+        console.error("NEXUS: se eliminó la nota de Apple Notes, pero no sus archivos adjuntos.", error);
+        attachmentCleanupFailures += 1;
+      }
+    }
+  }
+
+  const exportCutoff = exportSince ? Date.parse(exportSince) : null;
+  for (const localNote of [...localNotes]) {
+    if (localNote.archived || localNote.appleNoteId || localNote.conflictCopy) continue;
+    if (exportCutoff !== null) {
+      const modifiedAt = Date.parse(localNote.updatedAt || localNote.createdAt || "");
+      if (!Number.isFinite(modifiedAt) || modifiedAt < exportCutoff) continue;
+    }
+    const created = await upsertAppleNote("", localNote.title || "Nota de NEXUS", localNote.content || "");
+    const linked = appleSnapshot(localNote, created);
+    const nextNotes = localNotes.map((note) => note.id === localNote.id ? linked : note);
+    if (!storage.saveCollection(COLLECTIONS.NOTES, nextNotes)) {
+      throw new Error("Apple Notes recibió una nota, pero NEXUS no pudo guardar su enlace.");
+    }
+    localNotes = nextNotes;
+    exported += 1;
+  }
+
+  return { imported, exported, updated, deleted, conflicts, attachmentCleanupFailures };
+}
+
+async function upsertAppleNote(id, title, body) {
+  const response = await fetch("/api/apple-notes/upsert", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ id, title: title || "Nota de NEXUS", body }),
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "No se pudo guardar una nota en Apple Notes.");
+  return payload;
+}
+
+async function deleteAppleNote(id) {
+  const response = await fetch("/api/apple-notes/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ id }),
+  });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload.error || "No se pudo eliminar la nota de Apple Notes.");
+  if (payload.ok !== true || typeof payload.deleted !== "boolean") {
+    throw new Error("Apple Notes no confirmó la eliminación de la nota.");
+  }
+}
+
+function renderAppleNotes(container) {
+  container.replaceChildren();
+  const linked = storage.getCollection(COLLECTIONS.NOTES)
+    .filter((note) => note.appleNoteId).length;
+  const status = createElement("p", {
+    className: "attachment-status apple-notes-manual-sync-status",
+    attrs: { role: "status", "aria-live": "polite" },
+  });
+  const autoSyncStatus = createElement("p", {
+    className: "attachment-status apple-notes-auto-sync-status",
+    attrs: { role: "status", "aria-live": "polite" },
+    text: appleNotesAutoSyncStatus,
+  });
+  const syncButton = createElement("button", {
+    className: "button button--primary",
+    text: "Sincronizar ahora",
+    attrs: { type: "button" },
+  });
+  syncButton.addEventListener("click", async () => {
+    syncButton.disabled = true;
+    status.textContent = translateText("Conectando con Apple Notes…");
+    try {
+      const result = await runAppleNotesSync();
+      const summary = [
+        `${result.imported} importadas`,
+        `${result.exported} exportadas`,
+        `${result.updated} actualizadas`,
+        `${result.deleted} eliminadas`,
+        `${result.conflicts} copias de conflicto conservadas`,
+        ...(result.attachmentCleanupFailures
+          ? [`${result.attachmentCleanupFailures} adjuntos sin borrar`]
+          : []),
+      ].join(" · ");
+      status.textContent = translateText(`Sincronización terminada: ${summary}.`);
+      showToast("Apple Notes y NEXUS se sincronizaron.", "success");
+      renderAppleNotes(container);
+      const resultStatus = container.querySelector(".apple-notes-manual-sync-status");
+      if (resultStatus) resultStatus.textContent = status.textContent;
+    } catch (error) {
+      console.error("NEXUS: falló la sincronización con Apple Notes.", error);
+      status.textContent = translateText(error.message || "No se pudo sincronizar con Apple Notes.");
+      showToast(status.textContent, "error");
+    } finally {
+      syncButton.disabled = false;
+    }
+  });
+
+  container.append(
+    createElement("header", { className: "page-header" }, [
+      createElement("h1", { className: "page-title", text: "Apple Notes" }),
+      createElement("p", { className: "page-subtitle", text: "Sincroniza notas entre Apple Notes y NEXUS en este Mac." }),
+    ]),
+    createElement("section", { className: "sync-card" }, [
+      createElement("p", {
+        className: "apple-notes-linked-count",
+        text: `${linked} notas vinculadas entre las dos aplicaciones.`,
+      }),
+      createElement("p", {
+        className: "text-muted",
+        text: "Sincronización automática en ambos sentidos al abrir NEXUS y cada minuto. Las notas antiguas de NEXUS solo se exportan tras editarlas; las notas de Apple Notes se importan automáticamente. Al eliminar una nota en cualquiera de las dos apps, también se elimina de la otra. «Sincronizar ahora» fuerza una sincronización manual.",
+      }),
+      createElement("p", {
+        className: "text-muted",
+        text: "La primera conexión puede pedir permiso de macOS para que Python controle Apple Notes. Las notas eliminadas pueden recuperarse desde «Eliminado recientemente» de Apple Notes mientras sigan allí.",
+      }),
+      createElement("div", { className: "sync-card__actions" }, [syncButton]),
+      autoSyncStatus,
+      status,
+    ]),
+  );
+}
+
+function renderSettings(container) {
+  const languageSelect = createElement("select", { attrs: { id: "settings-language", "aria-label": "Idioma" } }, [
+    createElement("option", { text: "Español", attrs: { value: "es" } }),
+    createElement("option", { text: "English", attrs: { value: "en" } }),
+  ]);
+  languageSelect.value = appSettings.language;
+  languageSelect.addEventListener("change", () => {
+    if (!persistAppSettings({ ...appSettings, language: languageSelect.value })) appRouter.handleHashChange();
+  });
+
+  const themeSelect = createElement("select", { attrs: { id: "settings-theme", "aria-label": "Tema" } }, [
+    createElement("option", { text: "Oscuro", attrs: { value: "dark" } }),
+    createElement("option", { text: "Claro", attrs: { value: "light" } }),
+  ]);
+  themeSelect.value = appSettings.theme;
+  themeSelect.addEventListener("change", () => {
+    if (!persistAppSettings({ ...appSettings, theme: themeSelect.value })) appRouter.handleHashChange();
+  });
+
+  const colors = createElement("div", {
+    className: "settings-colors",
+    attrs: { role: "group", "aria-label": "Color de acento" },
+  }, ACCENT_COLORS.map((accent) => {
+    const colorButton = createElement("button", {
+      className: "settings-color",
+      attrs: {
+        type: "button",
+        "aria-label": accent.label,
+        "aria-pressed": String(accent.id === appSettings.accent),
+        title: accent.label,
+      },
+    }, [
+      createElement("span", { className: "settings-color__swatch", attrs: { "aria-hidden": "true" } }),
+      createElement("span", { text: accent.label }),
+    ]);
+    colorButton.querySelector(".settings-color__swatch").style.setProperty("--swatch-color", accent.color);
+    colorButton.addEventListener("click", () => {
+      if (!persistAppSettings({ ...appSettings, accent: accent.id })) appRouter.handleHashChange();
+    });
+    return colorButton;
+  }));
+
+  container.append(
+    createElement("section", { className: "settings-page" }, [
+      createElement("header", { className: "page-header settings-page__header" }, [
+        createElement("h1", { className: "page-title", text: "Configuración" }),
+        createElement("p", { className: "page-subtitle", text: "Personaliza NEXUS" }),
+      ]),
+      createElement("div", { className: "settings-table", attrs: { role: "group", "aria-label": "Configuración" } }, [
+        createElement("div", { className: "settings-row" }, [
+          createElement("label", { className: "settings-row__label", text: "Idioma", attrs: { for: "settings-language" } }),
+          createElement("div", { className: "settings-row__content" }, [languageSelect]),
+        ]),
+        createElement("div", { className: "settings-row" }, [
+          createElement("label", { className: "settings-row__label", text: "Tema", attrs: { for: "settings-theme" } }),
+          createElement("div", { className: "settings-row__content" }, [themeSelect]),
+        ]),
+        createElement("div", { className: "settings-row" }, [
+          createElement("div", { className: "settings-row__label", text: "Color de acento" }),
+          createElement("div", { className: "settings-row__content settings-row__content--colors" }, [
+            createElement("p", { className: "settings-row__hint", text: "Elige un color para los acentos de toda la aplicación." }),
+            colors,
+          ]),
+        ]),
+        createElement("div", { className: "settings-row" }, [
+          createElement("div", { className: "settings-row__label", text: "Versión" }),
+          createElement("div", { className: "settings-row__content", text: APP_VERSION }),
+        ]),
+        createElement("div", { className: "settings-row" }, [
+          createElement("div", { className: "settings-row__label", text: "Creador" }),
+          createElement("div", { className: "settings-row__content", text: "Juan Roberto Barrera Martínez" }),
+        ]),
+        createElement("div", { className: "settings-row" }, [
+          createElement("div", { className: "settings-row__label", text: "Correo electrónico" }),
+          createElement("div", { className: "settings-row__content" }, [
+            createElement("a", {
+              text: "juanpc77234@gmail.com",
+              attrs: { href: "mailto:juanpc77234@gmail.com" },
+            }),
+          ]),
+        ]),
+      ]),
+    ]),
+  );
+}
+
+// ---- router.js ----
+/**
+ * router.js
+ * Navegación entre módulos mediante el hash de la URL (#dashboard, #notes...).
+ * Así cada vista tiene dirección propia, el botón atrás funciona y no hay recargas.
+ */
+
+
+
+
+/**
+ * Definición de rutas.
+ */
+const ROUTES = {
+  dashboard: {
+    title: "Inicio",
+    render: renderDashboard,
+  },
+  notes: {
+    title: "Notas",
+    render: renderNotes,
+  },
+  library: {
+    title: "Biblioteca",
+    render: renderLibrary,
+  },
+  projects: {
+    title: "Proyectos",
+    render: renderProjects,
+  },
+  graph: {
+    title: "Segundo cerebro",
+    render: renderGraph,
+  },
+  search: {
+    title: "Buscar",
+    render: renderSearch,
+  },
+  files: {
+    title: "Archivos",
+    render: renderFiles,
+  },
+  "apple-notes": {
+    title: "Apple Notes",
+    render: renderAppleNotes,
+  },
+  settings: {
+    title: "Configuración",
+    render: renderSettings,
+  },
+};
+
+const DEFAULT_ROUTE = "dashboard";
+
+class Router {
+  /**
+   * @param {HTMLElement} viewElement - Contenedor donde se dibuja la vista activa.
+   */
+  constructor(viewElement) {
+    this.viewElement = viewElement;
+    this.handleHashChange = this.handleHashChange.bind(this);
+  }
+
+  /** Arranca el router: escucha cambios de hash y dibuja la vista inicial. */
+  start() {
+    window.addEventListener("hashchange", this.handleHashChange);
+    this.handleHashChange();
+  }
+
+  /** Devuelve el nombre de la ruta actual, o la predeterminada si no existe. */
+  getCurrentRouteName() {
+    const requested = window.location.hash.replace("#", "");
+    return Object.prototype.hasOwnProperty.call(ROUTES, requested) ? requested : DEFAULT_ROUTE;
+  }
+
+  /** Se ejecuta en cada cambio de hash, incluidos los que hace el botón atrás. */
+  handleHashChange() {
+    const routeName = this.getCurrentRouteName();
+
+    // Si la URL tiene un hash desconocido, la corregimos sin añadir entradas al historial.
+    if (window.location.hash.replace("#", "") !== routeName) {
+      window.history.replaceState(null, "", `#${routeName}`);
+    }
+    this.renderRoute(routeName);
+  }
+
+  /**
+   * Dibuja una ruta en la vista principal y actualiza la navegación lateral.
+   * @param {string} routeName
+   */
+  renderRoute(routeName) {
+    const route = ROUTES[routeName];
+
+    this.viewElement.replaceChildren();
+    this.viewElement.classList.remove("view-enter");
+
+    if (typeof route.render === "function") {
+      route.render(this.viewElement);
+    } else {
+      this.viewElement.append(this.createComingSoon(route));
+    }
+
+    // Reinicia la animación de entrada en cada navegación
+    void this.viewElement.offsetWidth;
+    this.viewElement.classList.add("view-enter");
+
+    document.title = `${translateText(route.title)} · NEXUS`;
+    this.updateNavigation(routeName);
+    this.viewElement.focus({ preventScroll: true });
+  }
+
+  /**
+   * Marca el enlace activo en la barra lateral.
+   * @param {string} routeName
+   */
+  updateNavigation(routeName) {
+    document.querySelectorAll("[data-route]").forEach((link) => {
+      const isActive = link.dataset.route === routeName;
+      link.classList.toggle("is-active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "page");
+      } else {
+        link.removeAttribute("aria-current");
+      }
+    });
+  }
+
+  /**
+   * Construye un estado alternativo si una ruta carece de vista.
+   * @param {Object} route
+   * @returns {HTMLElement}
+   */
+  createComingSoon(route) {
+    const header = createElement("header", { className: "page-header" }, [
+      createElement("div", {}, [
+        createElement("h1", { className: "page-title", text: route.title }),
+        createElement("p", { className: "page-subtitle", text: route.description }),
+      ]),
+    ]);
+
+    const emptyState = createEmptyState({
+      title: "Módulo no disponible",
+      text: "Esta sección todavía no cuenta con una vista.",
+      actionLabel: "Volver a Inicio",
+      actionHref: "#dashboard",
+    });
+
+    return createElement("section", {}, [header, emptyState]);
+  }
+}
+
+/** Instancia del router sobre el contenedor de vistas de index.html. */
+function createRouter() {
+  const viewElement = document.getElementById("view");
+  if (!viewElement) {
+    throw new Error('NEXUS: no se encontró el contenedor con id "view" en index.html.');
+  }
+  return new Router(viewElement);
+}
+
+// ---- app.js ----
+/**
+ * app.js
+ * Punto de entrada de la aplicación. Arranca los módulos y registra los
+ * eventos globales de la interfaz: barra lateral móvil, menú de usuario
+ * y borrado de datos. No contiene lógica de negocio.
+ */
+
+
+
+
+/** Inicializa la aplicación cuando el documento está listo. */
+function startApp() {
+  const router = createRouter();
+  appRouter = router;
+  applyAppSettings();
+  router.start();
+
+  initMobileSidebar();
+  initUserMenu();
+  initGlobalSearch(router);
+  initResetData(router);
+  initPwa();
+  void initializeAppleNotesAutoSync();
+}
+
+/* --------------------------------------------------------------------------
+   Barra lateral en móviles
+   -------------------------------------------------------------------------- */
+function initMobileSidebar() {
+  const sidebar = document.getElementById("sidebar");
+  const overlay = document.getElementById("sidebar-overlay");
+  const toggleButton = document.getElementById("menu-toggle");
+
+  const setOpen = (isOpen) => {
+    sidebar.classList.toggle("is-open", isOpen);
+    overlay.hidden = !isOpen;
+    toggleButton.setAttribute("aria-expanded", String(isOpen));
+    toggleButton.setAttribute("aria-label", translateText(isOpen ? "Cerrar navegación" : "Abrir navegación"));
+  };
+
+  toggleButton.addEventListener("click", () => {
+    setOpen(!sidebar.classList.contains("is-open"));
+  });
+
+  overlay.addEventListener("click", () => setOpen(false));
+
+  // Al elegir una sección en el móvil, la barra se cierra sola
+  sidebar.addEventListener("click", (event) => {
+    if (event.target.closest("[data-route]")) setOpen(false);
+  });
+
+  // Cerrar con la tecla Escape
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+      setOpen(false);
+      toggleButton.focus();
+    }
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Menú de usuario
+   -------------------------------------------------------------------------- */
+function initUserMenu() {
+  const trigger = document.getElementById("user-menu-trigger");
+  const panel = document.getElementById("user-menu-panel");
+
+  const setOpen = (isOpen) => {
+    panel.hidden = !isOpen;
+    trigger.setAttribute("aria-expanded", String(isOpen));
+  };
+
+  trigger.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setOpen(panel.hidden);
+  });
+
+  // Cerrar al hacer clic fuera del menú
+  document.addEventListener("click", (event) => {
+    if (!panel.hidden && !event.target.closest("#user-menu")) {
+      setOpen(false);
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !panel.hidden) {
+      setOpen(false);
+      trigger.focus();
+    }
+  });
+}
+
+function initGlobalSearch(router) {
+  const input = document.getElementById("global-search-input");
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "Enter") return;
+    event.preventDefault();
+    searchTerm = input.value;
+    if (window.location.hash === "#search") {
+      router.handleHashChange();
+    } else {
+      window.location.hash = "search";
+    }
+  });
+}
+
+function initPwa() {
+  if (window.nexusNativeApp || !("serviceWorker" in navigator) || window.location.protocol === "file:") return;
+
+  navigator.serviceWorker.register("./service-worker.js", { scope: "./" }).catch((error) => {
+    console.error("NEXUS: no se pudo activar el modo sin conexión.", error);
+    showToast("No se pudo preparar el modo sin conexión en este navegador.", "error");
+  });
+}
+
+/* --------------------------------------------------------------------------
+   Borrado de datos locales
+   -------------------------------------------------------------------------- */
+function initResetData(router) {
+  const resetButton = document.getElementById("reset-data");
+
+  resetButton.addEventListener("click", async () => {
+    // Confirmación explícita: el borrado no se puede deshacer
+    const confirmed = window.confirm(translateText(
+      "Se borrarán todas las notas, recursos y proyectos guardados en este navegador. Esta acción no se puede deshacer. ¿Continuar?",
+    ));
+    if (!confirmed) return;
+
+    const wasCleared = await storage.clearAll();
+    document.getElementById("user-menu-panel").hidden = true;
+
+    if (wasCleared) {
+      showToast("Se borraron todos los datos de este navegador.", "success");
+      router.handleHashChange();
+    } else {
+      showToast("No se pudieron borrar los datos. Vuelve a intentarlo.", "error");
+    }
+  });
+}
+
+// Los módulos son diferidos por defecto, así que el DOM ya está disponible aquí.
+startApp();
+
+})();
+</script>
+</body>
+</html>
