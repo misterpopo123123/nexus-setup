@@ -1227,10 +1227,7 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
 .brain-title {
   display: inline-flex;
   max-width: 100%;
-  color: var(--color-text);
-  background: linear-gradient(105deg, var(--color-text) 24%, var(--color-accent) 72%, var(--color-accent-hover));
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+  color: var(--color-accent);
   animation: brain-title-pulse 8s ease-in-out infinite;
 }
 
@@ -1244,6 +1241,7 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
 }
 
 .brain-title .brain-letter {
+  -webkit-text-fill-color: currentColor;
   animation: brain-letter-auto-cycle 8.5s ease-in-out infinite;
   animation-delay: calc(var(--letter-index, 0) * 110ms);
 }
