@@ -59,7 +59,7 @@ create_icon icon_512x512.png 512
 create_icon icon_512x512@2x.png 1024
 iconutil --convert icns --output "$RESOURCES/NEXUS.icns" "$ICONSET_DIR"
 
-swiftc -swift-version 5 -O -framework AppKit -framework WebKit \
+swiftc -target x86_64-apple-macosx12.0 -swift-version 5 -O -framework AppKit -framework WebKit \
   "$APP_DIR/macos-app/main.swift" \
   -o "$MACOS/NEXUS"
 

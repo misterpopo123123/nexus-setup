@@ -22,9 +22,12 @@ the app. The native Swift shell itself is not self-updating; changes to
 The installer is not signed or notarized with an Apple Developer ID. macOS may
 show a security warning when opening it.
 
+The macOS app targets macOS 12 Monterey or later on Intel Macs. Apple Silicon
+requires Rosetta 2 for this Intel build.
+
 ## Build locally
 
-On macOS with Xcode command-line tools installed:
+On macOS 12 or later with Xcode command-line tools installed:
 
 ```sh
 ./build-macos-app.command
