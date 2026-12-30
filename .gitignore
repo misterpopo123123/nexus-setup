@@ -3,6 +3,9 @@
 !README.md
 !NEXUS-standalone.html
 !index.html
+!nexus-icon-192.png
+!nexus-icon-512.png
+!apple-touch-icon.png
 !manifest.webmanifest
 !service-worker.js
 !nexus-icon.svg
@@ -12,6 +15,10 @@
 !setup.command
 !macos-app/
 !macos-app/main.swift
+!windows-app/
+!windows-app/**
+!ios-app/
+!ios-app/**
 !.github/
 !.github/workflows/
 !.github/workflows/pages.yml

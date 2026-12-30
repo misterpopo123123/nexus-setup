@@ -25,6 +25,27 @@ show a security warning when opening it.
 The macOS app targets macOS 12 Monterey or later on Intel Macs. Apple Silicon
 requires Rosetta 2 for this Intel build.
 
+## Windows and iOS
+
+NEXUS can be installed as a PWA without a paid account:
+
+- **Windows:** open the web app in Edge or Chrome and choose **Install NEXUS**
+  from the browser menu. The native Windows x64 installer is published at
+  `downloads/windows/NEXUS-Setup-unsigned.exe`; it requires the Microsoft Edge
+  WebView2 Runtime and is unsigned, so Windows may show a SmartScreen warning.
+- **iPhone/iPad:** open the web app in Safari, tap **Share**, then **Add to Home
+  Screen**. Choose **Open as Web App** if the option appears. iOS stores this
+  installation's data separately from other browsers and devices.
+
+Native wrapper projects are in `windows-app/` and `ios-app/`. The iOS project
+can be built and tested with Xcode; a free Apple Personal Team can install it
+for short-term device testing, but its provisioning expires after 7 days.
+App Store or TestFlight distribution requires paid Apple Developer Program
+membership.
+
+The current app keeps its records on each device. Cross-device cloud sync is
+not enabled until a cloud project is configured.
+
 ## Build locally
 
 On macOS 12 or later with Xcode command-line tools installed:

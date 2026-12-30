@@ -1,12 +1,15 @@
 "use strict";
 
-const CACHE_NAME = "nexus-shell-v13";
+const CACHE_NAME = "nexus-shell-v14";
 const APP_FILES = [
   "./",
   "./index.html",
   "./NEXUS-standalone.html",
   "./manifest.webmanifest",
   "./nexus-icon.svg",
+  "./nexus-icon-192.png",
+  "./nexus-icon-512.png",
+  "./apple-touch-icon.png",
 ];
 
 self.addEventListener("install", (event) => {

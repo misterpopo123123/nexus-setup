@@ -1,4 +1,4 @@
-name: Publish NEXUS and build macOS installer
+name: Publish NEXUS and build desktop installers
 
 on:
   push:
@@ -16,7 +16,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  windows-installer:
+    runs-on: windows-latest
+    steps:
+      - name: Check out NEXUS source
+        uses: actions/checkout@v4
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress --yes
+
+      - name: Publish Windows app
+        run: dotnet publish windows-app/NEXUS.Windows.csproj -c Release
+
+      - name: Build Windows installer
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" windows-app/NEXUS-Setup.iss'
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-windows-installer
+          path: windows-app/dist/NEXUS-Setup-unsigned.exe
+          if-no-files-found: error
+
   deploy:
+    needs: windows-installer
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,7 +62,7 @@ jobs:
       - name: Prepare web app, installer, and update manifest
         run: |
           mkdir -p _site/downloads
-          cp index.html NEXUS-standalone.html manifest.webmanifest service-worker.js nexus-icon.svg server.py _site/
+          cp index.html NEXUS-standalone.html manifest.webmanifest service-worker.js nexus-icon.svg nexus-icon-192.png nexus-icon-512.png apple-touch-icon.png server.py _site/
           cp NEXUS-Installer.pkg _site/downloads/
           python3 - <<'PY'
           import hashlib
@@ -48,6 +76,9 @@ jobs:
               "manifest.webmanifest",
               "service-worker.js",
               "nexus-icon.svg",
+              "nexus-icon-192.png",
+              "nexus-icon-512.png",
+              "apple-touch-icon.png",
               "server.py",
           ]
           hashes = {
@@ -60,6 +91,12 @@ jobs:
               encoding="utf-8",
           )
           PY
+
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: nexus-windows-installer
+          path: _site/downloads/windows
 
       - name: Upload NEXUS site and installer
         uses: actions/upload-pages-artifact@v3

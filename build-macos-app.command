@@ -20,6 +20,9 @@ cp "$APP_DIR/NEXUS-standalone.html" \
   "$APP_DIR/manifest.webmanifest" \
   "$APP_DIR/service-worker.js" \
   "$APP_DIR/nexus-icon.svg" \
+  "$APP_DIR/nexus-icon-192.png" \
+  "$APP_DIR/nexus-icon-512.png" \
+  "$APP_DIR/apple-touch-icon.png" \
   "$APP_DIR/server.py" \
   "$RESOURCES/"
 chmod 644 \
@@ -28,6 +31,9 @@ chmod 644 \
   "$RESOURCES/manifest.webmanifest" \
   "$RESOURCES/service-worker.js" \
   "$RESOURCES/nexus-icon.svg" \
+  "$RESOURCES/nexus-icon-192.png" \
+  "$RESOURCES/nexus-icon-512.png" \
+  "$RESOURCES/apple-touch-icon.png" \
   "$RESOURCES/server.py"
 
 ICONSET_PARENT="$(mktemp -d "${TMPDIR:-/tmp}/nexus-iconset.XXXXXX")"

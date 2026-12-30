@@ -15,6 +15,9 @@ final class NexusAppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         "manifest.webmanifest",
         "service-worker.js",
         "nexus-icon.svg",
+        "nexus-icon-192.png",
+        "nexus-icon-512.png",
+        "apple-touch-icon.png",
         "server.py",
     ]
     private let updateBaseURL = URL(string: "https://misterpopo123123.github.io/nexus-setup/")!
