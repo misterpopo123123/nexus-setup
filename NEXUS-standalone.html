@@ -199,6 +199,7 @@ button:disabled {
 
 .view-enter {
   animation: view-enter var(--duration-base) var(--ease-out) both;
+  will-change: opacity, transform;
 }
 
 /* --------------------------------------------------------------------------
@@ -636,10 +637,19 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
    1. Marca
    -------------------------------------------------------------------------- */
 .brand-mark {
-  width: 28px;
-  height: 28px;
+  width: 34px;
+  height: 34px;
   flex: 0 0 auto;
   object-fit: contain;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent), 0 6px 18px color-mix(in srgb, var(--color-accent) 22%, transparent);
+  transform: translateZ(0);
+  transition: transform var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.sidebar__brand:hover .brand-mark {
+  transform: translateY(-1px) rotate(-3deg) scale(1.04);
+  box-shadow: 0 0 0 1px var(--color-accent), 0 8px 22px color-mix(in srgb, var(--color-accent) 30%, transparent);
 }
 
 .brand-name {
@@ -768,6 +778,14 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
 .page-header {
   margin-bottom: var(--space-6);
 }
+
+.view-container > * {
+  animation: view-enter var(--duration-base) var(--ease-out) both;
+}
+
+.view-container > *:nth-child(2) { animation-delay: 35ms; }
+.view-container > *:nth-child(3) { animation-delay: 70ms; }
+.view-container > *:nth-child(4) { animation-delay: 105ms; }
 
 /* --------------------------------------------------------------------------
    5. Franja de estadísticas
@@ -1410,6 +1428,7 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
   border-radius: var(--radius-md);
   background: color-mix(in srgb, var(--color-surface) 90%, transparent);
   transition: border-color var(--duration-base), background-color var(--duration-base), transform var(--duration-base);
+  transform: translateZ(0);
 }
 
 .graph-node::before {
@@ -1658,7 +1677,7 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
     <!-- Barra lateral de navegación -->
     <aside class="sidebar" id="sidebar" aria-label="Navegación principal">
       <div class="sidebar__brand">
-        <img class="brand-mark" src="./nexus-icon.svg" alt="" aria-hidden="true">
+        <img class="brand-mark" src="./nexus-icon-192.png" alt="NEXUS">
         <span class="brand-name">NEXUS</span>
       </div>
 
