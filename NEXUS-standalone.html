@@ -1718,6 +1718,9 @@ html[data-theme="light"][data-accent="magenta"] { --color-accent: #a21caf; --col
           <svg class="nav-link__icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.02a1.7 1.7 0 0 0-1.8.56l-.05.07h-3.2l-.04-.08a1.7 1.7 0 0 0-1.51-.93 1.7 1.7 0 0 0-.79.2l-.08.04-2.77-1.6.02-.09a1.7 1.7 0 0 0-.56-1.79l-.07-.05v-3.2l.08-.04a1.7 1.7 0 0 0 .73-2.3l-.04-.08 1.6-2.77.09.02a1.7 1.7 0 0 0 1.79-.56l.05-.07h3.2l.04.08a1.7 1.7 0 0 0 2.3.73l.08-.04 2.77 1.6-.02.09a1.7 1.7 0 0 0 .56 1.79l.07.05v3.2z"/></svg>
           <span>Configuración</span>
         </a>
+        <a class="nav-link" href="#admin" data-route="admin" id="admin-nav-link" hidden>
+          <span>Administración</span>
+        </a>
       </nav>
 
       <div class="sidebar__footer">
@@ -4115,9 +4118,34 @@ const ROUTES = {
     title: "Configuración",
     render: renderSettings,
   },
+  admin: {
+    title: "Administración",
+    render: renderAdmin,
+  },
 };
 
 const DEFAULT_ROUTE = "dashboard";
+
+function renderAdmin(container) {
+  container.append(
+    createElement("header", { className: "page-header" }, [
+      createElement("h1", { className: "page-title", text: "Administración" }),
+      createElement("p", { className: "page-subtitle", text: "Usuarios registrados en NEXUS. Esta sección es privada." }),
+    ]),
+    createElement("section", { className: "block admin-users" }, [
+      createElement("p", { className: "text-muted", text: "Pulsa actualizar para consultar la lista protegida." }),
+      createElement("button", { className: "button button--primary", text: "Actualizar usuarios", attrs: { id: "admin-refresh-users", type: "button" } }),
+      createElement("div", { className: "admin-users__table", attrs: { id: "admin-users-table" } }),
+    ]),
+  );
+  document.getElementById("admin-refresh-users").addEventListener("click", async () => {
+    const table = document.getElementById("admin-users-table");
+    table.textContent = "Cargando...";
+    const users = await window.nexusAdminListUsers?.();
+    if (!users) { table.textContent = "No tienes permisos para ver esta sección."; return; }
+    table.replaceChildren(...users.map((user) => createElement("p", { text: `${user.email} · registrado ${new Date(user.created_at).toLocaleDateString("es")}` })));
+  });
+}
 
 class Router {
   /**
@@ -4441,6 +4469,13 @@ startApp();
     if (!response.ok) { alert("No tienes permisos para ver los usuarios."); return; }
     alert(users.length ? users.map((user) => `${user.email} · registrado ${new Date(user.created_at).toLocaleDateString("es")}`).join("\\n") : "No hay usuarios registrados.");
   });
+  window.nexusAdminListUsers = async () => {
+    const current = session();
+    if (!current) return null;
+    const response = await api("/rest/v1/rpc/list_nexus_users", { method: "POST", headers: { Authorization: `Bearer ${current.access_token}` }, body: "{}" });
+    return response.ok ? response.json() : null;
+  };
+  if (session()) document.getElementById("admin-nav-link")?.removeAttribute("hidden");
   button.addEventListener("click", async () => {
     const current = session();
     if (current) { await sync(current.access_token, current.user.id); alert("Datos sincronizados con Supabase."); return; }
