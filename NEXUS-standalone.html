@@ -4428,6 +4428,19 @@ startApp();
   button.type = "button";
   button.textContent = session() ? "Sincronizar con la nube" : "Crear cuenta / Iniciar sesión";
   panel.prepend(button);
+  const adminButton = document.createElement("button");
+  adminButton.className = "user-menu__item";
+  adminButton.type = "button";
+  adminButton.textContent = "Usuarios de NEXUS";
+  panel.prepend(adminButton);
+  adminButton.addEventListener("click", async () => {
+    const current = session();
+    if (!current) { alert("Inicia sesión con la cuenta administradora."); return; }
+    const response = await api("/rest/v1/rpc/list_nexus_users", { method: "POST", headers: { Authorization: `Bearer ${current.access_token}` }, body: "{}" });
+    const users = await response.json();
+    if (!response.ok) { alert("No tienes permisos para ver los usuarios."); return; }
+    alert(users.length ? users.map((user) => `${user.email} · registrado ${new Date(user.created_at).toLocaleDateString("es")}`).join("\\n") : "No hay usuarios registrados.");
+  });
   button.addEventListener("click", async () => {
     const current = session();
     if (current) { await sync(current.access_token, current.user.id); alert("Datos sincronizados con Supabase."); return; }
