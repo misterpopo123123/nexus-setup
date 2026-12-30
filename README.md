@@ -54,6 +54,14 @@ between launches. Data is device-local, so clearing browser data or uninstalling
 the web app can remove it. Cross-device cloud sync is not enabled until a cloud
 project is configured.
 
+## Cloud database
+
+The Supabase schema is versioned in `supabase/schema.sql`. The project uses
+Supabase Auth and Row Level Security so cloud records can be isolated per user.
+The current release continues to work offline with local storage. Cloud login
+and synchronization can be enabled after the frontend authentication flow is
+connected to this schema.
+
 ## Build locally
 
 On macOS 12 or later with Xcode command-line tools installed:

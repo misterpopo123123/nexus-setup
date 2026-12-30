@@ -19,6 +19,8 @@
 !windows-app/**
 !ios-app/
 !ios-app/**
+!supabase/
+!supabase/**
 !.github/
 !.github/workflows/
 !.github/workflows/pages.yml
