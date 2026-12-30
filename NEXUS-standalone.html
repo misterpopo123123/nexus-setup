@@ -4371,6 +4371,19 @@ startApp();
 
 })();
 </script>
+<style>
+.cloud-auth-modal { border: 0; padding: 0; border-radius: 18px; color: var(--color-text); background: transparent; box-shadow: 0 24px 80px rgba(0,0,0,.55); }
+.cloud-auth-modal::backdrop { background: rgba(0,0,0,.68); backdrop-filter: blur(5px); }
+.cloud-auth-card { position: relative; display: grid; gap: 14px; width: min(92vw, 430px); padding: 30px; border: 1px solid var(--color-border-strong); border-radius: 18px; background: var(--color-surface-raised); }
+.cloud-auth-card h2 { margin: 0; font-size: 1.5rem; }
+.cloud-auth-card p, .cloud-auth-card small { color: var(--color-text-muted); }
+.cloud-auth-card label { display: grid; gap: 6px; font-size: .85rem; color: var(--color-text-muted); }
+.cloud-auth-card input { width: 100%; padding: 11px 12px; border: 1px solid var(--color-border-strong); border-radius: 9px; background: var(--color-surface); color: var(--color-text); }
+.cloud-auth-actions { display: flex; gap: 10px; margin-top: 4px; }
+.cloud-auth-actions button { flex: 1; padding: 11px 12px; border: 1px solid var(--color-border-strong); border-radius: 9px; background: var(--color-surface-high); color: var(--color-text); font-weight: 600; }
+.cloud-auth-actions .button--primary { border-color: var(--color-accent); background: var(--color-accent); color: white; }
+.cloud-auth-close { position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: var(--color-text-muted); font-size: 1.5rem; cursor: pointer; }
+</style>
 <script>
 (() => {
   const SUPABASE_URL = "https://pibcxotmtqgofzejiglw.supabase.co";
@@ -4393,6 +4406,23 @@ startApp();
   };
   const panel = document.getElementById("user-menu-panel");
   if (!panel) return;
+  const modal = document.createElement("dialog");
+  modal.className = "cloud-auth-modal";
+  modal.innerHTML = `<form method="dialog" class="cloud-auth-card"><button class="cloud-auth-close" value="cancel" aria-label="Cerrar">×</button><h2>Conecta tu NEXUS</h2><p>Guarda tus notas y proyectos de forma segura y sincronízalos entre tus dispositivos.</p><label>Correo electrónico<input name="email" type="email" placeholder="tu-correo@ejemplo.com" autocomplete="email" required></label><label>Contraseña<input name="password" type="password" minlength="6" autocomplete="new-password" required></label><div class="cloud-auth-actions"><button type="button" data-mode="login">Iniciar sesión</button><button type="button" class="button--primary" data-mode="signup">Crear cuenta</button></div><small>Tu contraseña se envía directamente a Supabase y no se guarda en NEXUS.</small></form>`;
+  document.body.append(modal);
+  const form = modal.querySelector("form");
+  const authenticate = async (mode) => {
+    if (!form.reportValidity()) return;
+    const email = form.elements.email.value.trim();
+    const password = form.elements.password.value;
+    const path = mode === "signup" ? "/auth/v1/signup" : "/auth/v1/token?grant_type=password";
+    const response = await api(path, { method: "POST", body: JSON.stringify({ email, password }) });
+    const data = await response.json();
+    if (!response.ok) { alert(data.error_description || data.msg || data.message || "No se pudo completar la operación."); return; }
+    if (!data.access_token) { alert("Cuenta creada. Revisa tu correo para confirmar la cuenta y después inicia sesión."); return; }
+    setSession(data); await sync(data.access_token, data.user.id); modal.close(); button.textContent = "Sincronizar con la nube"; alert("Sesión iniciada y datos sincronizados.");
+  };
+  form.querySelectorAll("[data-mode]").forEach((control) => control.addEventListener("click", () => authenticate(control.dataset.mode)));
   const button = document.createElement("button");
   button.className = "user-menu__item";
   button.type = "button";
@@ -4401,16 +4431,7 @@ startApp();
   button.addEventListener("click", async () => {
     const current = session();
     if (current) { await sync(current.access_token, current.user.id); alert("Datos sincronizados con Supabase."); return; }
-    const email = window.prompt("Correo electrónico");
-    const password = window.prompt("Contraseña (mínimo 6 caracteres)");
-    if (!email || !password) return;
-    const response = await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
-    const data = await response.json();
-    if (!response.ok) { alert(data.error_description || data.msg || "No se pudo iniciar sesión."); return; }
-    setSession(data);
-    await sync(data.access_token, data.user.id);
-    button.textContent = "Sincronizar con la nube";
-    alert("Sesión iniciada y datos sincronizados.");
+    modal.showModal();
   });
 })();
 </script>
