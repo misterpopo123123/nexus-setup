@@ -18,6 +18,10 @@ xcodebuild -project NEXUS.xcodeproj -scheme NEXUS \
 
 Replace the simulator name with one installed on your Mac if needed.
 
+Every push to `main` also builds the project for a generic iOS Simulator in
+GitHub Actions. This checks the native wrapper without requiring an Apple
+signing certificate or publishing an App Store binary.
+
 ## Run on a device
 
 1. Connect and trust the iPhone or iPad, then open the project in Xcode.

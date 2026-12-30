@@ -11,6 +11,8 @@ struct NEXUSWebView: UIViewRepresentable {
         configuration.websiteDataStore = .default()
 
         let webView = WKWebView(frame: .zero, configuration: configuration)
+        webView.allowsLinkPreview = false
+        webView.scrollView.contentInsetAdjustmentBehavior = .never
         webView.navigationDelegate = context.coordinator
         webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
@@ -37,9 +39,11 @@ struct NEXUSWebView: UIViewRepresentable {
 
             if isInternal(url) {
                 decisionHandler(.allow)
-            } else {
+            } else if isWebLink(url) {
                 decisionHandler(.cancel)
                 openExternally(url)
+            } else {
+                decisionHandler(.cancel)
             }
         }
 
@@ -56,7 +60,7 @@ struct NEXUSWebView: UIViewRepresentable {
 
             if isInternal(url) {
                 webView.load(URLRequest(url: url))
-            } else {
+            } else if isWebLink(url) {
                 openExternally(url)
             }
             return nil
@@ -67,7 +71,13 @@ struct NEXUSWebView: UIViewRepresentable {
                 && url.host?.lowercased() == appHost.lowercased()
         }
 
+        private func isWebLink(_ url: URL) -> Bool {
+            guard let scheme = url.scheme?.lowercased() else { return false }
+            return scheme == "http" || scheme == "https"
+        }
+
         private func openExternally(_ url: URL) {
+            guard UIApplication.shared.canOpenURL(url) else { return }
             UIApplication.shared.open(url)
         }
     }

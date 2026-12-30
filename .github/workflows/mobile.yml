@@ -1,0 +1,29 @@
+name: Validate native app projects
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - name: Check out NEXUS source
+        uses: actions/checkout@v4
+
+      - name: Build iOS app for the simulator
+        run: |
+          xcodebuild \
+            -project ios-app/NEXUS.xcodeproj \
+            -scheme NEXUS \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
