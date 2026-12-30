@@ -4371,5 +4371,48 @@ startApp();
 
 })();
 </script>
+<script>
+(() => {
+  const SUPABASE_URL = "https://pibcxotmtqgofzejiglw.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_3juxC5T6lG3bSoZF4cULJg_xR4qVsW5";
+  const sessionKey = "nexus:supabase-session:v1";
+  const collections = ["notes", "resources", "projects"];
+  const api = (path, options = {}) => fetch(`${SUPABASE_URL}${path}`, {
+    ...options,
+    headers: { apikey: SUPABASE_KEY, "Content-Type": "application/json", ...(options.headers || {}) },
+  });
+  const session = () => { try { return JSON.parse(localStorage.getItem(sessionKey) || "null"); } catch { return null; } };
+  const setSession = (value) => localStorage.setItem(sessionKey, JSON.stringify(value));
+  const getLocal = (name) => { try { return JSON.parse(localStorage.getItem(`nexus:v1:${name}`) || "[]"); } catch { return []; } };
+  const sync = async (token, userId) => {
+    for (const collection of collections) {
+      const rows = getLocal(collection).map((data) => ({ user_id: userId, collection, data, updated_at: new Date().toISOString() }));
+      if (!rows.length) continue;
+      await api("/rest/v1/nexus_items?on_conflict=user_id,collection,data", { method: "POST", headers: { Authorization: `Bearer ${token}`, Prefer: "resolution=merge-duplicates" }, body: JSON.stringify(rows) });
+    }
+  };
+  const panel = document.getElementById("user-menu-panel");
+  if (!panel) return;
+  const button = document.createElement("button");
+  button.className = "user-menu__item";
+  button.type = "button";
+  button.textContent = session() ? "Sincronizar con la nube" : "Crear cuenta / Iniciar sesión";
+  panel.prepend(button);
+  button.addEventListener("click", async () => {
+    const current = session();
+    if (current) { await sync(current.access_token, current.user.id); alert("Datos sincronizados con Supabase."); return; }
+    const email = window.prompt("Correo electrónico");
+    const password = window.prompt("Contraseña (mínimo 6 caracteres)");
+    if (!email || !password) return;
+    const response = await api("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) });
+    const data = await response.json();
+    if (!response.ok) { alert(data.error_description || data.msg || "No se pudo iniciar sesión."); return; }
+    setSession(data);
+    await sync(data.access_token, data.user.id);
+    button.textContent = "Sincronizar con la nube";
+    alert("Sesión iniciada y datos sincronizados.");
+  });
+})();
+</script>
 </body>
 </html>
