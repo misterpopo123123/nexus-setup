@@ -11,6 +11,8 @@ installer.
 
 - Web app: <https://misterpopo123123.github.io/nexus-setup/>
 - Latest macOS installer: <https://misterpopo123123.github.io/nexus-setup/downloads/NEXUS-Installer.pkg>
+- Windows installer: <https://misterpopo123123.github.io/nexus-setup/downloads/windows/NEXUS-Setup-unsigned.exe>
+- iOS simulator build: <https://github.com/misterpopo123123/nexus-setup/actions/workflows/mobile.yml>
 - Public source: <https://github.com/misterpopo123123/nexus-setup>
 
 The installed macOS app checks for web and local-server updates at launch and
@@ -43,8 +45,14 @@ for short-term device testing, but its provisioning expires after 7 days.
 App Store or TestFlight distribution requires paid Apple Developer Program
 membership.
 
-The current app keeps its records on each device. Cross-device cloud sync is
-not enabled until a cloud project is configured.
+## Data storage
+
+NEXUS saves notes, resources, and projects automatically on the current device.
+Text records use the browser's persistent local storage and uploaded files use
+IndexedDB. The Windows, iOS, and macOS wrappers preserve that same web storage
+between launches. Data is device-local, so clearing browser data or uninstalling
+the web app can remove it. Cross-device cloud sync is not enabled until a cloud
+project is configured.
 
 ## Build locally
 
